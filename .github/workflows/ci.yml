@@ -1,0 +1,45 @@
+# Every push gets checked. No secrets in this file, and none may be added to it.
+#
+# This repo has no build step: it is one self-contained HTML page plus a service worker,
+# figures, one edge route and one migration. scripts/ci-check.mjs gates the failure this app
+# actually has: a hand-edit that breaks the inline <script>, which ships a page that loads and
+# renders nothing.
+#
+# scripts/leak-check.mjs gates every commit against personal data and credential-shaped strings:
+# this is the public template mirror of a private household app, and the scrub that produced it
+# must hold.
+
+name: ci
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # This name string is what a required status check would match on. Do not rename it.
+    name: ci
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        id: setup
+        with:
+          node-version: '24'
+
+      # No install step: this repo has no dependencies, deliberately.
+      - name: static checks
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/ci-check.mjs
+
+      - name: leak check
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/leak-check.mjs

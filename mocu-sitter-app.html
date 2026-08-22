@@ -1,0 +1,1973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mocu</title>
+<meta name="description" content="A pet-sitter insulin log, calendar and manual — template with example data. 1 unit every 12 hours, with food first.">
+<meta name="theme-color" content="#F4F1EB">
+<link rel="apple-touch-icon" href="figures/01-pen-anatomy.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   MOCU — public TEMPLATE of a pet-sitter medication app.
+   Every contact, phone number and date in this file is an
+   OBVIOUS PLACEHOLDER (555-01XX, "Sitter A", "example").
+   Edit them for your own pet. Do not reintroduce the old dark theme.
+
+   Palette: warm neutral ground, ONE calm teal accent.
+   Green = ate / given only. Amber = time & coverage gaps only.
+   Red = don't-inject / emergency ONLY. Never for lateness.
+   Type: Nunito, 18px body, 1.25 scale (18/22/28/35).
+   ============================================================ */
+:root{
+  --bg:#F4F1EB;
+  --surface:#FFFFFF;
+  --surface-2:#FAF8F3;
+  --ink:#33302B;
+  --ink-2:#6B655C;
+  --ink-3:#9B948A;
+  --line:#E7E2D8;
+  --accent:#3E7A8A;
+  --accent-deep:#2E606E;
+  --accent-soft:#E6F0F2;
+  --good:#2F7A47;
+  --good-bg:#E7F3EA;
+  --good-line:#BEDCC8;
+  --amber:#8F6414;
+  --amber-strong:#B07C1E;
+  --amber-bg:#FBF1DA;
+  --amber-line:#EDD9A9;
+  --red:#B23A2E;
+  --red-deep:#8F2B21;
+  --red-bg:#FBEBE8;
+  --backup:#7A5FA8;   --backup-bg:#EFEAF7;
+  --sittera:#3E6EB0;   --sittera-bg:#E8EEF8;
+  --sitterb:#B06A3C;     --sitterb-bg:#F8EDE4;
+  --neigh:#857B6B;   --neigh-bg:#F0EDE6;
+  --r-card:16px;
+  --r-btn:14px;
+  --shadow:0 1px 2px rgba(60,50,30,.05), 0 6px 20px rgba(60,50,30,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Nunito',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg); color:var(--ink);
+  font-size:18px; line-height:1.5;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent-deep)}
+.phone{
+  max-width:430px;margin:0 auto;min-height:100dvh;
+  background:var(--bg);
+  padding:0 16px calc(150px + env(safe-area-inset-bottom));
+  position:relative;
+}
+@media(min-width:700px){
+  body{background:#EAE6DE;padding:28px 0}
+  .phone{border-radius:28px;box-shadow:var(--shadow);min-height:calc(100dvh - 56px);
+    padding-bottom:150px;overflow:hidden;border:1px solid var(--line)}
+  .em-bar,.dock{max-width:430px}
+}
+
+/* ---------- header ---------- */
+.app-head{
+  display:flex;align-items:center;gap:14px;
+  padding:20px 2px 14px;
+}
+.avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:#F3E2C8;border:2px solid #E8D2AE;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;flex:none;
+}
+.app-head h1{font-size:22px;font-weight:800;line-height:1.15}
+.app-head .sub{font-size:15px;color:var(--ink-2);font-weight:600}
+.head-date{margin-left:auto;text-align:right;font-size:14px;font-weight:700;color:var(--ink-2);line-height:1.3}
+.head-date .dow{color:var(--ink);font-size:15px}
+
+/* ---------- views ---------- */
+.view{display:none}
+.view.active{display:block}
+.view h2.screen-title{font-size:22px;font-weight:800;margin:6px 2px 14px}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--surface);border-radius:var(--r-card);
+  box-shadow:var(--shadow);padding:20px;margin-bottom:16px;
+}
+.card .kicker{
+  font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:8px;
+}
+
+/* ---------- chips / badges ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:15px;font-weight:700;border-radius:999px;
+  padding:6px 14px 6px 6px;
+}
+.chip .dot{
+  width:28px;height:28px;border-radius:50%;color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;flex:none;
+}
+.chip.backup{background:var(--backup-bg)} .chip.backup .dot{background:var(--backup)}
+.chip.sittera{background:var(--sittera-bg)} .chip.sittera .dot{background:var(--sittera)}
+.chip.sitterb{background:var(--sitterb-bg)} .chip.sitterb .dot{background:var(--sitterb)}
+.chip.neigh{background:var(--neigh-bg)} .chip.neigh .dot{background:var(--neigh)}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:14px;font-weight:800;border-radius:999px;padding:3px 12px;
+}
+.badge.given{background:var(--good-bg);color:var(--good)}
+.badge.skipped{background:var(--neigh-bg);color:#6B6254}
+.badge.notsure{background:var(--amber-bg);color:var(--amber)}
+.badge.norec{background:none;color:var(--ink-3);border:1.5px dashed var(--ink-3)}
+.badge.upcoming{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+
+/* ---------- who's on today ---------- */
+.who-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.who-role{font-size:14px;color:var(--ink-2);font-weight:600;margin-top:10px}
+
+/* ---------- dose slot cards ---------- */
+.dose-slot.closed{border-left:6px solid var(--good)}
+.dose-slot.closed-skip{border-left:6px solid var(--neigh)}
+.dose-slot.closed-notsure{border-left:6px solid var(--amber-strong)}
+.slot-big{font-size:26px;font-weight:800;line-height:1.15;margin:4px 0}
+.slot-meta{font-size:16px;color:var(--ink-2);font-weight:600}
+.slot-lock{
+  margin-top:12px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 14px;font-size:14.5px;color:var(--ink-2);font-weight:600;
+}
+.dose-slot.shot-wait{background:var(--surface-2);box-shadow:none;border:1.5px dashed #CFC8BB;opacity:.72}
+.dose-slot.shot-wait .kicker{color:var(--ink-3)}
+.dose-slot.shot-ready{border-left:6px solid var(--good)}
+.dose-slot.shot-no{border-left:6px solid var(--red)}
+.slot-lock.redlock{background:var(--red-bg);border-color:#EFCDC7;color:var(--red-deep)}
+
+/* ---------- next dose / gate ---------- */
+.window-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:15px;font-weight:700;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:4px 12px;
+}
+.window-pill.late{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
+.step-label{
+  display:flex;align-items:center;gap:10px;
+  font-size:18px;font-weight:800;margin:18px 0 12px;
+}
+.step-num{
+  width:30px;height:30px;border-radius:50%;flex:none;
+  background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;
+}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:62px;border-radius:var(--r-btn);
+  font-size:19px;font-weight:800;text-decoration:none;
+  border:2px solid transparent;transition:transform .12s ease-out;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.good{background:var(--good);color:#fff}
+.btn.quiet{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn.amberline{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
+.btn.redfill{background:var(--red);color:#fff}
+.btn.redline{background:var(--surface);border-color:#EAC6C0;color:var(--red-deep)}
+.btn.small{min-height:52px;font-size:17px}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+.link-quiet{
+  display:block;text-align:center;font-size:16px;font-weight:700;
+  color:var(--accent-deep);padding:14px 0 4px;background:none;width:100%;
+}
+.gate-panel{margin-top:14px}
+.eat-note{
+  background:var(--good-bg);border:1px solid var(--good-line);
+  border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;
+  color:var(--good);display:flex;gap:8px;align-items:center;margin-bottom:14px;
+}
+.nofood-panel{
+  background:var(--red-bg);border:1.5px solid #EFCDC7;
+  border-radius:12px;padding:16px;margin-top:14px;
+}
+.nofood-panel h4{font-size:19px;font-weight:800;color:var(--red-deep);margin-bottom:6px}
+.nofood-panel p{font-size:16px;color:var(--ink);margin-bottom:12px}
+.notsure-panel{
+  background:var(--amber-bg);border:1.5px solid var(--amber-line);
+  border-radius:12px;padding:16px;margin-top:14px;
+}
+.notsure-panel h4{font-size:18px;font-weight:800;color:var(--amber);margin-bottom:6px}
+.notsure-panel p{font-size:16px;margin-bottom:12px}
+.correct-panel{
+  background:var(--surface-2);border:1.5px solid var(--line);
+  border-radius:12px;padding:16px;margin-top:12px;
+}
+.correct-panel h4{font-size:17px;font-weight:800;margin-bottom:6px}
+.correct-panel p{font-size:15.5px;color:var(--ink-2);margin-bottom:10px}
+.correct-panel p b{color:var(--red-deep)}
+.done-note{
+  background:var(--good-bg);border:1px solid var(--good-line);border-radius:12px;
+  padding:16px;font-size:17px;font-weight:700;color:var(--good);
+  margin-top:14px;
+}
+.done-note.neutral{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.done-note.amber{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
+.fixline{font-size:14px;font-weight:600;color:var(--ink-2);margin-top:10px}
+
+/* ---------- time input / pickers / notes ---------- */
+.time-row{display:flex;align-items:center;gap:12px;margin:12px 0}
+.time-row label{
+  font-size:13px;font-weight:800;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.time-row input[type=time]{
+  font:inherit;font-size:17px;font-weight:700;padding:8px 12px;
+  border:1.5px solid var(--line);border-radius:10px;
+  background:var(--surface-2);color:var(--ink);
+}
+.pick-label{
+  font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink-3);margin-top:14px;
+}
+.pick-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.pick{
+  border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;
+  font-size:15.5px;font-weight:700;color:var(--ink-2);background:var(--surface);
+  min-height:44px;
+}
+.pick.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
+.note-ta{
+  width:100%;font:inherit;font-size:16px;padding:10px 12px;
+  border:1.5px solid var(--line);border-radius:10px;margin:8px 0;
+  background:var(--surface-2);color:var(--ink);resize:vertical;
+}
+.food-lede{font-size:16px;color:var(--ink-2);margin-bottom:4px}
+.food-lede b{color:var(--ink)}
+
+/* ---------- sync line ---------- */
+.sync-line{
+  background:var(--amber-bg);border:1.5px solid var(--amber-line);
+  border-radius:12px;padding:12px 16px;margin-bottom:14px;
+  font-size:15.5px;font-weight:700;color:var(--amber);
+}
+
+/* ---------- calendar ---------- */
+.cal-toggle{
+  display:flex;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:999px;padding:3px;margin-bottom:14px;
+}
+.cal-toggle button{flex:1;min-height:44px;border-radius:999px;font-size:16px;font-weight:800;color:var(--ink-2)}
+.cal-toggle button.on{background:var(--accent);color:#fff}
+.cal-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.lg{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:700;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;
+}
+.lg i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.wk-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wk-nav h3{font-size:18px;font-weight:800}
+.wk-nav button{
+  width:44px;height:44px;border-radius:12px;background:var(--surface);
+  border:1.5px solid var(--line);font-size:20px;font-weight:800;color:var(--accent-deep);
+}
+.wk-nav button:disabled{opacity:.35}
+.wk-row{
+  width:100%;display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:12px;
+  padding:10px 12px;margin-bottom:8px;text-align:left;box-shadow:var(--shadow);
+  min-height:56px;
+}
+.wk-row.needs{background:var(--amber-bg);border-color:var(--amber-line)}
+.wk-row.today-row{border-color:var(--accent);border-width:2px}
+.wk-row .wk-date{width:56px;flex:none;text-align:center}
+.wk-row .wk-date .dw{display:block;font-size:12px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.wk-row .wk-date .dn{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.wk-row .wk-body{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wk-owner{
+  display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;
+  border-radius:999px;padding:4px 12px 4px 5px;
+}
+.wk-owner .dot{
+  width:22px;height:22px;border-radius:50%;color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+}
+.wk-needs{font-size:13.5px;font-weight:800;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:999px;padding:3px 10px}
+.cal-month{margin-bottom:18px}
+.cal-month h3{font-size:18px;font-weight:800;margin:0 2px 8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dow{
+  text-align:center;font-size:12px;font-weight:800;color:var(--ink-3);
+  letter-spacing:.04em;padding-bottom:2px;
+}
+.cal-day{
+  position:relative;min-height:56px;border-radius:10px;
+  background:var(--surface);border:1.5px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding-top:6px;font-variant-numeric:tabular-nums;
+}
+.cal-day.out{visibility:hidden}
+.cal-day .n{font-size:15px;font-weight:700;line-height:1}
+.cal-day .owner{
+  margin-top:4px;width:20px;height:20px;border-radius:50%;
+  color:#fff;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.cal-day .owner.amberq{background:var(--amber-strong)}
+.cal-day .sitterbar{
+  position:absolute;left:6px;right:6px;bottom:5px;height:5px;border-radius:3px;
+}
+.cal-day.needs{background:var(--amber-bg);border-color:var(--amber-line)}
+.cal-day.today-cell{border-color:var(--accent);border-width:2px}
+.cal-day.selected{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.day-detail{border-left:6px solid var(--accent)}
+.day-detail h3{font-size:19px;font-weight:800;margin-bottom:10px}
+.dd-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:17px}
+.dd-row .dd-k{font-size:14px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;width:86px;flex:none;padding-top:3px}
+.dd-warn{
+  background:var(--amber-bg);border:1.5px solid var(--amber-line);
+  border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700;color:var(--amber);
+  margin-top:10px;
+}
+
+/* ---------- log ---------- */
+.tally{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.tally .t{
+  background:var(--surface);border-radius:12px;box-shadow:var(--shadow);
+  text-align:center;padding:12px 4px 10px;
+}
+.tally .t .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tally .t .k{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.tally .t.given .v{color:var(--good)}
+.tally .t.notsure .v{color:var(--amber)}
+.tally .t.norec .v{color:var(--ink-3)}
+.log-day{margin-bottom:14px}
+.log-day h3{
+  font-size:15px;font-weight:800;color:var(--ink-2);
+  margin:0 2px 6px;letter-spacing:.02em;
+}
+.slot{
+  background:var(--surface);border-radius:12px;box-shadow:var(--shadow);
+  padding:14px 16px;margin-bottom:8px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.slot.norec{background:none;box-shadow:none;border:1.5px dashed #CFC8BB}
+.slot.future{background:none;box-shadow:none;border:1px solid var(--line);opacity:.75}
+.slot.food{background:var(--surface-2)}
+.slot .ampm{
+  font-size:13px;font-weight:800;color:var(--ink-3);width:56px;flex:none;
+  text-transform:uppercase;letter-spacing:.05em;padding-top:4px;
+}
+.slot .s-body{flex:1;min-width:0}
+.slot .s-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slot .s-meta{font-size:15px;color:var(--ink-2);font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+.slot .s-note{font-size:15px;color:var(--ink-2);margin-top:3px;font-style:italic}
+.slot .s-fix{font-size:13px;font-weight:700;color:var(--accent-deep);background:none;padding:6px 0;display:block;min-height:32px}
+.slot .s-fixnote{display:none;font-size:13.5px;color:var(--ink-2);margin-top:4px}
+.log-controls{display:flex;gap:10px;margin-bottom:16px}
+.log-controls .btn{min-height:54px;font-size:16px}
+.vet-note{font-size:15px;color:var(--ink-2);margin-bottom:12px}
+.vet-table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.vet-table th{
+  font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--ink-2);background:var(--surface-2);padding:10px 8px;text-align:left;
+  border-bottom:1.5px solid var(--line);
+}
+.vet-table td{
+  font-size:15px;padding:9px 8px;border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums;vertical-align:top;
+}
+.vet-table tr:last-child td{border-bottom:none}
+.vet-table .g{color:var(--good);font-weight:800}
+.vet-table .s{color:#6B6254;font-weight:800}
+.vet-table .n{color:var(--amber);font-weight:800}
+.vet-table .h{color:var(--ink-3);font-weight:800}
+.vet-table .note-cell{font-size:13.5px;color:var(--ink-2)}
+.vet-key{font-size:13.5px;color:var(--ink-2);margin-top:10px}
+
+/* ---------- guide ---------- */
+.gsec{
+  background:var(--surface);border-radius:var(--r-card);
+  box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;
+}
+.gsec-head{
+  width:100%;min-height:64px;display:flex;align-items:center;gap:12px;
+  padding:12px 16px;text-align:left;
+}
+.gsec-head .g-ico{
+  width:38px;height:38px;border-radius:12px;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  background:var(--accent-soft);
+}
+.gsec.emergency .g-ico{background:var(--red-bg)}
+.gsec-head .g-title{font-size:18px;font-weight:800;flex:1;line-height:1.25}
+.gsec.emergency .g-title{color:var(--red-deep)}
+.gsec-head .chev{
+  flex:none;color:var(--ink-3);transition:transform .2s ease-in-out;font-size:18px;
+}
+.gsec.open .chev{transform:rotate(180deg)}
+.gsec-body{display:none;padding:2px 18px 20px;border-top:1px solid var(--line)}
+.gsec.open .gsec-body{display:block}
+.gsec-body p{margin:12px 0;font-size:17px}
+.gsec-body ul{margin:10px 0 12px 22px}
+.gsec-body li{margin-bottom:8px;font-size:17px}
+.q{
+  background:var(--surface-2);border-left:4px solid var(--line);
+  border-radius:0 10px 10px 0;padding:12px 14px;margin:12px 0;
+  font-size:16.5px;
+}
+.q .src{display:block;font-size:13px;font-weight:800;color:var(--ink-3);margin-top:6px;letter-spacing:.03em}
+.house-rule{
+  background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:12px 0;
+  font-size:17px;font-weight:700;color:var(--accent-deep);
+}
+.house-rule .src{display:block;font-size:13px;font-weight:800;opacity:.75;margin-top:4px}
+.emg-block{border-radius:12px;padding:16px;margin:14px 0}
+.emg-block.low{background:var(--red-bg);border:1.5px solid #EFCDC7}
+.emg-block.high{background:var(--amber-bg);border:1.5px solid var(--amber-line)}
+.emg-block h4{font-size:19px;font-weight:800;margin-bottom:6px}
+.emg-block.low h4{color:var(--red-deep)}
+.emg-block.high h4{color:var(--amber)}
+.emg-block .signs{font-size:17px;margin-bottom:10px}
+.emg-block .act{font-size:17px;font-weight:700}
+.emg-btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.shot-step{display:flex;gap:12px;margin:16px 0}
+.shot-step .sn{
+  width:32px;height:32px;border-radius:50%;flex:none;background:var(--accent-soft);
+  color:var(--accent-deep);font-weight:800;font-size:16px;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.shot-step .sb{flex:1;min-width:0}
+.shot-step .sb h5{font-size:17px;font-weight:800;margin-bottom:4px}
+.figimg{
+  display:block;width:100%;max-width:360px;margin:10px auto 4px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;
+}
+.figcap{text-align:center;font-size:13px;font-weight:700;color:var(--ink-3);margin-bottom:8px}
+.loc-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+.loc-row:last-child{border-bottom:none}
+.loc-row .l-ico{font-size:20px;flex:none;width:30px;text-align:center}
+.loc-row b{display:block}
+.loc-row span{color:var(--ink-2);font-size:16px}
+.contact{
+  display:flex;align-items:center;gap:12px;min-height:66px;
+  border-bottom:1px solid var(--line);padding:8px 0;
+}
+.contact:last-child{border-bottom:none}
+.contact .c-dot{
+  width:38px;height:38px;border-radius:50%;flex:none;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
+}
+.contact .c-body{flex:1;min-width:0}
+.contact .c-body b{font-size:17px}
+.contact .c-body span{display:block;font-size:14.5px;color:var(--ink-2)}
+.contact .c-call{
+  flex:none;background:var(--accent-soft);color:var(--accent-deep);
+  font-weight:800;font-size:15px;border-radius:999px;padding:12px 18px;
+  text-decoration:none;
+}
+.contact .c-call.emg{background:var(--red-bg);color:var(--red-deep)}
+.prime-aside{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;margin-top:8px;
+}
+.prime-aside .pa-flag{font-size:14px;font-weight:800;color:var(--good);margin-bottom:4px}
+.prime-aside p{font-size:15.5px;color:var(--ink-2);margin:6px 0}
+.prime-aside details summary{
+  font-size:15px;font-weight:700;color:var(--accent-deep);cursor:pointer;padding:8px 0;
+}
+.prime-aside .q{font-size:15px}
+
+/* ---------- emergency bar + dock ---------- */
+.em-bar{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(72px + env(safe-area-inset-bottom));
+  width:100%;max-width:430px;z-index:30;
+  background:var(--red);color:#fff;
+  min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:16px;font-weight:800;letter-spacing:.01em;
+}
+.em-bar:active{background:var(--red-deep)}
+.dock{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:0;width:100%;max-width:430px;z-index:30;
+  background:var(--surface);border-top:1px solid var(--line);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.dock button{
+  flex:1;min-height:72px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  font-size:12.5px;font-weight:800;color:var(--ink-3);
+}
+.dock button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock button.active{color:var(--accent-deep)}
+.dock button.active .d-pill{background:var(--accent-soft)}
+.dock .d-pill{border-radius:999px;padding:4px 16px;display:flex}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+  bottom:calc(140px + env(safe-area-inset-bottom));z-index:50;
+  background:var(--ink);color:#fff;font-size:15px;font-weight:700;
+  border-radius:999px;padding:10px 20px;opacity:0;pointer-events:none;
+  transition:opacity .25s ease-out, transform .25s ease-out;
+  max-width:88vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+
+/* ---------- print: vet view only ---------- */
+@media print{
+  body{background:#fff;font-size:12px}
+  .phone{max-width:none;padding:0;box-shadow:none;border:none}
+  .app-head,.dock,.em-bar,#toast,.log-controls,.tally,#log-entries,
+  .screen-title,.sync-line,.vet-hide-print{display:none !important}
+  .view{display:none !important}
+  #view-log{display:block !important}
+  #vetview{display:block !important}
+  .vet-table{box-shadow:none;border:1px solid #999}
+  .vet-table th,.vet-table td{border-bottom:1px solid #ccc;font-size:11px;padding:5px 6px}
+  .print-head{display:block !important;font-size:14px;font-weight:800;margin:0 0 8px}
+}
+.print-head{display:none}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- ================= HEADER ================= -->
+  <header class="app-head">
+    <div class="avatar" aria-hidden="true">&#128049;</div>
+    <div>
+      <h1>Mocu</h1>
+      <div class="sub">1 unit &middot; every 12 hours</div>
+    </div>
+    <div class="head-date" id="head-date"></div>
+  </header>
+
+  <main>
+
+  <!-- ================= TODAY ================= -->
+  <section id="view-today" class="view active">
+    <div class="card" id="who-today">
+      <div class="kicker">Who's on today</div>
+      <div class="who-row" id="who-row"></div>
+      <div class="who-role" id="who-role"></div>
+    </div>
+    <div id="today-slots"></div>
+  </section>
+
+  <!-- ================= CALENDAR ================= -->
+  <section id="view-calendar" class="view">
+    <h2 class="screen-title">Calendar</h2>
+
+    <div class="cal-toggle">
+      <button id="ct-week" class="on" data-cal="week">Weekly</button>
+      <button id="ct-month" data-cal="month">Monthly</button>
+    </div>
+
+    <div class="cal-legend">
+      <span class="lg"><i style="background:var(--sittera)"></i> Sitter A</span>
+      <span class="lg"><i style="background:var(--neigh)"></i> Neighbors</span>
+      <span class="lg"><i style="background:var(--sitterb)"></i> Sitter B</span>
+      <span class="lg"><i style="background:var(--backup)"></i> B = Backup on shots</span>
+      <span class="lg"><i style="background:var(--amber-strong)"></i> Insulin: needs someone</span>
+    </div>
+
+    <div id="cal-week">
+      <div class="wk-nav">
+        <button id="wk-prev" data-wk="-1" aria-label="Previous week">&lsaquo;</button>
+        <h3 id="wk-label"></h3>
+        <button id="wk-next" data-wk="1" aria-label="Next week">&rsaquo;</button>
+      </div>
+      <div id="wk-rows"></div>
+    </div>
+
+    <div id="cal-month-root" style="display:none"></div>
+
+    <div class="card day-detail" id="day-detail" style="display:none"></div>
+  </section>
+
+  <!-- ================= LOG ================= -->
+  <section id="view-log" class="view">
+    <h2 class="screen-title">Log</h2>
+
+    <div id="sync-line"></div>
+
+    <div class="tally" id="tally">
+      <div class="t given"><div class="v" id="t-given">0</div><div class="k">Given</div></div>
+      <div class="t skipped"><div class="v" id="t-skipped">0</div><div class="k">Skipped</div></div>
+      <div class="t notsure"><div class="v" id="t-notsure">0</div><div class="k">Not sure</div></div>
+      <div class="t norec"><div class="v" id="t-norec">0</div><div class="k">No record</div></div>
+    </div>
+
+    <div class="log-controls">
+      <button class="btn quiet" id="vet-toggle" data-act="vet-toggle">Vet view</button>
+      <button class="btn quiet" data-act="copy-log">Copy log as text</button>
+    </div>
+
+    <div id="vetview" style="display:none">
+      <div class="print-head">Mocu &mdash; insulin log (EXAMPLE: 1 unit Semglee, every 12 hours) &middot; Vet Clinic (example)</div>
+      <p class="vet-note vet-hide-print">Last 14 days, one row per day. Print this page and only this grid prints.</p>
+      <table class="vet-table" id="vet-table"></table>
+      <p class="vet-key">G = given (1 unit) &middot; S = skipped, no food &middot; N = not sure, not repeated &middot; &mdash; = no record. Initials = who gave it.</p>
+      <div class="log-controls vet-hide-print" style="margin-top:12px">
+        <button class="btn quiet" data-act="print">Print for the vet</button>
+      </div>
+    </div>
+
+    <div id="log-entries"></div>
+  </section>
+
+  <!-- ================= GUIDE ================= -->
+  <section id="view-guide" class="view">
+    <h2 class="screen-title">Guide</h2>
+
+    <!-- 1. EMERGENCY -->
+    <div class="gsec emergency" id="sec-emergency">
+      <button class="gsec-head" data-sec="sec-emergency">
+        <span class="g-ico">&#128680;</span>
+        <span class="g-title">Signs of an emergency</span>
+        <span class="chev">&#9662;</span>
+      </button>
+      <div class="gsec-body">
+        <div class="emg-block low">
+          <h4>Low blood sugar &mdash; minutes matter</h4>
+          <div class="signs">Wobbly, weak, hiding, glassy-eyed, twitching, seizure, unresponsive.</div>
+          <div class="act">Honey on the gums now (it is on the tray) &mdash; honey, never Karo syrup. Then carrier, then the emergency vet, then call the backup contact and text the owners from the car.</div>
+        </div>
+        <div class="emg-block high">
+          <h4>High sugar / ketoacidosis &mdash; builds over a day or two</h4>
+          <div class="signs">Not eating, vomiting, flat, breathing fast, sweet or fruity breath, very thirsty.</div>
+          <div class="act">Call the vet clinic same day.</div>
+        </div>
+        <div class="emg-btns">
+          <a class="btn redfill" href="tel:5550100">&#128222; Call Emergency Vet &mdash; 555-0100</a>
+          <a class="btn redline" href="tel:5550101">&#128222; Call Vet Clinic &mdash; 555-0101</a>
+          <a class="btn primary" href="sms:5550103,5550104">&#128172; Text the owners</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. WHERE THINGS ARE -->
+    <div class="gsec" id="sec-where">
+      <button class="gsec-head" data-sec="sec-where">
+        <span class="g-ico">&#128205;</span>
+        <span class="g-title">Where things are</span>
+        <span class="chev">&#9662;</span>
+      </button>
+      <div class="gsec-body">
+        <div class="loc-row"><span class="l-ico">&#129522;</span><div><b>The tray in the kitchen</b><span>Needles (31G &times; 8mm) and the honey.</span></div></div>
+        <div class="loc-row"><span class="l-ico">&#129482;</span><div><b>Insulin</b><span>Refrigerator. The open, primed pen sits <b style="display:inline">outside</b> the plastic bag &mdash; that's the one you use. The two spare pens are inside the bag.</span></div></div>
+        <div class="loc-row"><span class="l-ico">&#129706;</span><div><b>Sharps &mdash; a glass jar</b><span>No dedicated sharps container. Take a glass jar from the lazy susan below the toaster oven and drop used needles in it.</span></div></div>
+        <div class="loc-row"><span class="l-ico">&#127855;</span><div><b>Honey</b><span>On the tray. It's the low-blood-sugar rescue &mdash; rubbed on the gums. Not Karo syrup.</span></div></div>
+        <div class="loc-row"><span class="l-ico">&#129517;</span><div><b>Carrier</b><span>Mud room, by the back door.</span></div></div>
+      </div>
+    </div>
+
+    <!-- 3. WHO TO CALL -->
+    <div class="gsec" id="sec-call">
+      <button class="gsec-head" data-sec="sec-call">
+        <span class="g-ico">&#128222;</span>
+        <span class="g-title">Who to call</span>
+        <span class="chev">&#9662;</span>
+      </button>
+      <div class="gsec-body">
+        <div class="house-rule">Both owners are on every text. Every text button in this app already goes to both.
+          <span class="src">Household rule (example)</span>
+        </div>
+        <div class="contact"><span class="c-dot" style="background:var(--backup)">B</span>
+          <div class="c-body"><b>Backup Contact (example)</b><span id="backup-window">Call them first in any uncertainty, including during Sitter B's weeks.</span></div>
+          <a class="c-call" href="tel:5550102">Call</a>
+        </div>
+        <div class="contact"><span class="c-dot" style="background:var(--ink-2)">O</span>
+          <div class="c-body"><b>The Owners (example)</b><span>Traveling, 9 hours ahead. 555-0103 &middot; 555-0104</span></div>
+          <a class="c-call" href="sms:5550103,5550104">Text</a>
+        </div>
+        <div class="contact"><span class="c-dot" style="background:var(--accent)">B</span>
+          <div class="c-body"><b>Vet Clinic (example)</b><span>123 Example Ave &middot; 555-0101 &middot; call only, don't text</span></div>
+          <a class="c-call" href="tel:5550101">Call</a>
+        </div>
+        <div class="contact"><span class="c-dot" style="background:var(--red)">ER</span>
+          <div class="c-body"><b>Emergency Vet (example)</b><span>456 Example Ave &middot; 24 hours</span></div>
+          <a class="c-call emg" href="tel:5550100">Call</a>
+        </div>
+        <div class="contact"><span class="c-dot" style="background:var(--red)">ER</span>
+          <div class="c-body"><b>Backup Emergency Vet (example)</b><span>789 Example Blvd &middot; 24 hours</span></div>
+          <a class="c-call emg" href="tel:5550105">Call</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. HOW TO GIVE THE SHOT -->
+    <div class="gsec" id="sec-shot">
+      <button class="gsec-head" data-sec="sec-shot">
+        <span class="g-ico">&#128137;</span>
+        <span class="g-title">How to give the shot</span>
+        <span class="chev">&#9662;</span>
+      </button>
+      <div class="gsec-body">
+        <div class="house-rule">He gets 1 unit, every 12 hours, while he's eating. The open pen in the fridge &mdash; the one sitting outside the plastic bag &mdash; is already primed. You never prime anything.
+          <span class="src">Dose per the Walgreens label: "INJECT 1 UNIT UNDER THE SKIN EVERY 12 HOURS OR AS DIRECTED"</span>
+        </div>
+
+        <div class="shot-step"><span class="sn">1</span><div class="sb">
+          <h5>Check the insulin</h5>
+          <div class="q">"Check the appearance of your insulin. SEMGLEE is a clear insulin. Do not use this SEMGLEE if the insulin is cloudy, colored or has particles."<span class="src">Semglee instructions</span></div>
+          <img class="figimg" src="figures/01-pen-anatomy.jpg" loading="lazy" alt="Leaflet diagram of the Semglee pen: cap, cartridge with insulin, dose window, dose knob and injection button">
+          <div class="figcap">The pen &mdash; cap, cartridge (check the insulin here), dose window, knob, button</div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">2</span><div class="sb">
+          <h5>Wipe the seal</h5>
+          <div class="q">"Wipe the rubber seal with alcohol."<span class="src">Semglee instructions</span></div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">3</span><div class="sb">
+          <h5>Attach a new needle &mdash; straight</h5>
+          <div class="q">"Remove the protective seal from a new needle." "Line up the needle with the pen, and keep it straight as you screw it on." "If the needle is not kept straight while you attach it, it can damage the rubber seal and cause leakage, or break the needle."<span class="src">Semglee instructions</span></div>
+          <div class="q">"Do not re-use needles. Always attach a new needle before each use."<span class="src">Semglee instructions</span></div>
+          <img class="figimg" src="figures/02-needle-parts.jpg" loading="lazy" alt="Leaflet diagram of the needle parts: outer needle cap, inner needle cap, needle and protective seal">
+          <div class="figcap">The needle &mdash; outer cap, inner cap, needle, protective seal</div>
+          <img class="figimg" src="figures/03-fig-a-attach.jpg" loading="lazy" alt="Leaflet Figure A: screwing the needle onto the pen, kept straight">
+          <div class="figcap">Fig A &mdash; screw the needle on straight</div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">4</span><div class="sb">
+          <h5>Take the caps off</h5>
+          <div class="q">"Take off the outer needle cap and keep it to remove the used needle after injection. Take off the inner needle cap and discard it."<span class="src">Semglee instructions</span></div>
+          <img class="figimg" src="figures/05-fig-d-caps.jpg" loading="lazy" alt="Leaflet Figure D: removing the outer needle cap (keep it) and the inner needle cap (discard it)">
+          <div class="figcap">Fig D &mdash; outer cap: keep. Inner cap: toss.</div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">5</span><div class="sb">
+          <h5>Dial 1 unit</h5>
+          <div class="q">"Check that the dose window shows '0', then select your required dose (the dial goes from 1 to 80)." "Do not push the purple injection button while turning, as insulin will come out."<span class="src">Semglee instructions</span></div>
+          <img class="figimg" src="figures/07-fig-f-dose-window.jpg" loading="lazy" alt="Leaflet Figure F: the dose window showing the dialed number">
+          <div class="figcap">Fig F &mdash; the dose window shows what you dialed. For Mocu: 1.</div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">6</span><div class="sb">
+          <h5>The spot: scruff of the neck, while he eats</h5>
+          <div class="q">"For cats, using the 'scruff' of the neck while they are eating is usually easiest. Make sure the needle is pointed in a downward angle (unless you have just primed the pen so you know there are no air bubbles in the pen)."<span class="src">The vet (example)</span></div>
+          <div class="q">"Change (rotate) your injection sites within the area you choose for each dose."<span class="src">Semglee instructions</span></div>
+          <img class="figimg" src="figures/08-fig-g-insert.jpg" loading="lazy" alt="Leaflet Figure G: inserting the needle into the skin">
+          <div class="figcap">Fig G &mdash; the needle goes in; for Mocu it's the scruff, angled down</div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">7</span><div class="sb">
+          <h5>Press the button all the way in</h5>
+          <div class="q">"Deliver the dose by pressing the purple injection button in all the way. The number in the dose window will return to '0' as you inject. The white dose knob will turn, and you will hear 'clicks' as you press down." "Keep the purple injection button pressed all the way in."<span class="src">Semglee instructions</span></div>
+          <img class="figimg" src="figures/09-fig-h-10sec.jpg" loading="lazy" alt="Leaflet Figure H: pressing the injection button all the way in and holding">
+          <div class="figcap">Fig H &mdash; press the purple button all the way in</div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">8</span><div class="sb">
+          <h5>You don't need to hold it 5 seconds</h5>
+          <div class="q">"Pharmacists will recommend the needle stay in the skin for 5 seconds, but once the dial reaches zero (which takes less than a second) the dose is in."<span class="src">The vet (example)</span></div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">9</span><div class="sb">
+          <h5>Unscrew the needle with the outer cap</h5>
+          <div class="q">"Put the outer needle cap back on the needle, and use it to unscrew the needle from the pen. To reduce the risk of accidental needle injury, never replace the inner needle cap."<span class="src">Semglee instructions</span></div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">10</span><div class="sb">
+          <h5>Used needle goes in the glass jar</h5>
+          <p style="font-size:16.5px;margin:6px 0">There's no dedicated sharps container. Take a glass jar from the lazy susan below the toaster oven and drop the used needle in it, capped.</p>
+          <div class="q">"Always remove the needle after each injection and store Semglee Pen without a needle attached."<span class="src">The vet (example)</span></div>
+        </div></div>
+
+        <div class="shot-step"><span class="sn">11</span><div class="sb">
+          <h5>Cap the pen, back in the fridge</h5>
+          <div class="q">"Always put the pen cap back on the pen, then store the pen until your next injection."<span class="src">Semglee instructions</span></div>
+          <p style="font-size:16px;color:var(--ink-2)">It goes back in the refrigerator, <b>outside</b> the plastic bag &mdash; that's how you'll know it's the open one. The two spares stay inside the bag.</p>
+        </div></div>
+
+        <div class="house-rule" style="margin-top:16px">Not sure it went in? Do not repeat it. Wet fur or a faint smell means some missed. Log "not sure" and wait for the next scheduled dose. A missed dose is safe; a double dose is an emergency.
+          <span class="src">Household rule (example)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. THE PEN -->
+    <div class="gsec" id="sec-pen">
+      <button class="gsec-head" data-sec="sec-pen">
+        <span class="g-ico">&#128394;&#65039;</span>
+        <span class="g-title">The pen</span>
+        <span class="chev">&#9662;</span>
+      </button>
+      <div class="gsec-body">
+        <p>Three pens, in the fridge. <b>The one in use is already opened and primed, and it sits outside the plastic bag &mdash; that's the one you use.</b> The two spares are inside the plastic bag.</p>
+        <div class="q">"Check insulin: Take off the pen cap and inspect insulin. It should be nice and clear. Do not use if the insulin is cloudy, colored, or has particles."<span class="src">The vet (example)</span></div>
+        <div class="q">"Always use a new sterile needle for each injection."<span class="src">The vet (example)</span></div>
+        <div class="q">"Do not select a dose or press the injection button without a needle attached."<span class="src">The vet (example)</span></div>
+        <div class="q">"If stored in refrigerator, shown to be good 'off label' for 4 - 6 months." "If stored at room temperature, discard the pen after 28 days." "Do not freeze."<span class="src">The vet (example)</span></div>
+        <div class="q">"If your SEMGLEE is in cool storage, take it out 1 to 2 hours before you inject to allow it to warm up. Cold insulin is more painful to inject."<span class="src">Semglee instructions</span></div>
+        <div class="q">"The pen plunger moves with each dose. The plunger will only move to the end of the cartridge when 300 units of insulin have been given."<span class="src">The vet (example)</span></div>
+      </div>
+    </div>
+
+    <!-- 6. FOOD -->
+    <div class="gsec" id="sec-food">
+      <button class="gsec-head" data-sec="sec-food">
+        <span class="g-ico">&#129386;</span>
+        <span class="g-title">Food</span>
+        <span class="chev">&#9662;</span>
+      </button>
+      <div class="gsec-body">
+        <div class="house-rule">No food, no shot. Period. If he did not eat, the dose is skipped and you text the owners.
+          <span class="src">Household rule (example)</span>
+        </div>
+        <p><b>The DM diabetic food &mdash; chunks in gravy &mdash; is his main food.</b> Another flat is ordered and on its way to the house. Half a can at shot time. He loves it.</p>
+        <p><b>If he won't touch it,</b> churu sticks are the backup. If he still won't eat anything, skip the shot and text the owners.</p>
+        <p><b>The dry-food feeder will still dispense.</b> He's slowly transitioning away from dry food, but the feeder keeps working &mdash; that's on purpose. Don't change its settings.</p>
+        <p><b>Anyone at the house can feed him.</b> Just log that he ate and when &mdash; the Food card on Today. <b>Any food counts toward the shot:</b> if he ate dry food and somebody saw it, that satisfies "did he eat."</p>
+        <p><b>Water:</b> fresh every day, keep the bowls full. He drinks a lot and that is expected.</p>
+        <p><b>Litter &mdash; peek once a day.</b> Lots of liquid in means lots out: he pees a lot. A quick look in the litter box once a day is the whole check.</p>
+        <div class="house-rule" style="background:var(--amber-bg);color:var(--amber)">Two refused meals in a row: call the backup contact and the vet clinic, even if he seems fine. A noticeably smaller appetite for a day goes on the log.
+          <span class="src">Household rule (example)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. APPOINTMENTS & PAYMENT -->
+    <div class="gsec" id="sec-appt">
+      <button class="gsec-head" data-sec="sec-appt">
+        <span class="g-ico">&#128197;</span>
+        <span class="g-title">Appointments &amp; payment</span>
+        <span class="chev">&#9662;</span>
+      </button>
+      <div class="gsec-body">
+        <p><b>Sitter A handles every trip to the vet clinic</b>, including the weeks they are not staying at the house.</p>
+        <p><b>Booking or changing anything:</b> call the vet clinic, 555-0101. Call &mdash; don't text.</p>
+        <p><b>Approving treatment:</b> The backup contact is authorised with the vet clinic to approve treatment; both sitters are authorised as backup. Text the owners anyway.</p>
+        <div class="house-rule">Paying: two credit cards are with the prescription paperwork, plus a card on file at the vet clinic. Both sitters are authorised on the payment cards at the vet clinic; the backup contact is not.
+          <span class="src">Household rule (example)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. PRIMING — buried last, small -->
+    <div class="prime-aside">
+      <div class="pa-flag">&#10003; Already done once by the owners &mdash; you should not need this.</div>
+      <p><b>Priming (the "safety test").</b> The open pen was primed on Aug 20, and the vet's guidance is to prime less: "since we inject with pen pointing down, re-priming is not usually necessary and is wasteful" (The vet (example)).</p>
+      <details>
+        <summary>If a new pen ever has to be started, the leaflet steps</summary>
+        <div class="q">"Select a dose of 2 units by turning the white dose knob." "Hold the pen with the needle pointing upwards." "Tap the cartridge so that any air bubbles rise up towards the needle." "Press the purple injection button all the way in. Check if insulin comes out of the needle tip."<span class="src">Semglee instructions</span></div>
+        <img class="figimg" src="figures/04-fig-c-dial-2.jpg" loading="lazy" alt="Leaflet Figure C: dialing 2 units for the safety test">
+        <div class="figcap">Fig C &mdash; dial 2 units for the safety test</div>
+        <img class="figimg" src="figures/06-fig-e-safety-test.jpg" loading="lazy" alt="Leaflet Figure E: the safety test, insulin appearing at the needle tip with the pen pointing up">
+        <div class="figcap">Fig E &mdash; pen pointing up, insulin at the needle tip</div>
+        <div class="q">"If no insulin comes out, check for air bubbles and repeat the safety test two more times to remove them." "If still no insulin comes out, the needle may be blocked. Change the needle and try again." "If no insulin comes out after changing the needle, your Semglee may be damaged. Do not use."<span class="src">Semglee instructions</span></div>
+      </details>
+    </div>
+
+  </section>
+
+  </main>
+</div>
+
+<!-- ================= EMERGENCY BAR + DOCK ================= -->
+<button class="em-bar" data-act="emergency">&#128680; Emergency signs &rarr;</button>
+
+<nav class="dock" id="dock" role="tablist">
+  <button id="tab-today" class="active" role="tab" aria-selected="true" data-tab="today">
+    <span class="d-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
+    Today
+  </button>
+  <button id="tab-calendar" role="tab" aria-selected="false" data-tab="calendar">
+    <span class="d-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+    Calendar
+  </button>
+  <button id="tab-log" role="tab" aria-selected="false" data-tab="log">
+    <span class="d-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>
+    Log
+  </button>
+  <button id="tab-guide" role="tab" aria-selected="false" data-tab="guide">
+    <span class="d-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+    Guide
+  </button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   MOCU — template logic behind the approved design.
+
+   THE ONE INVARIANT, and everything else is arrangement:
+   there is no control anywhere on the Today screen that logs a
+   dose until a FOOD row for that same slot has been saved with
+   ate = true, and once a DOSE row exists for a slot there is no
+   control that logs another one. Not a warning — the control is
+   not in the DOM. A warning can be tapped past.
+
+   The database enforces the same thing from the other side:
+   unique (log_date, slot, entry_type), so a second dose for a
+   slot is an upsert onto the row that is already there, never a
+   second dose. See supabase/migrations/0008.
+
+   CLOCK IS PINNED TO THE CAT'S HOME TIME ZONE. The owners read
+   this from another time zone. If "today" came from the device,
+   they would see tomorrow's empty card for most of their evening
+   and think nobody had fed the cat.
+   ============================================================ */
+
+var TZ = 'America/Los_Angeles';
+var TRIP_START = '2026-08-21';   // EXAMPLE coverage window — edit for your own dates
+var TRIP_END   = '2026-10-02';
+var API = '/api/mocu-log';
+var LS_ROWS = 'mocu.rows.v2';
+var LS_QUEUE = 'mocu.queue.v2';
+
+/* ---------- people ---------- */
+var PEOPLE = {
+  backup:{name:'Backup', color:'var(--backup)', bg:'var(--backup-bg)', init:'B'},
+  sittera:{name:'Sitter A', color:'var(--sittera)', bg:'var(--sittera-bg)', init:'A'},
+  sitterb:{name:'Sitter B', color:'var(--sitterb)', bg:'var(--sitterb-bg)', init:'S'},
+  neigh:{name:'Neighbors', color:'var(--neigh)', bg:'var(--neigh-bg)', init:'Nb'}
+};
+/* Who may not inject, per the corpus. Sitter B gives their own shots and is deliberately absent. */
+var NO_INJECT = ['Sitter A','Neighbors'];
+var FOOD_KINDS = ['wet food','dry food','churu'];
+
+/* ---------- clock, pinned to the pet's home time zone ---------- */
+function pad2(n){ return (n<10?'0':'')+n; }
+function tzParts(d){
+  var out = {};
+  try{
+    var f = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit',
+      day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false});
+    f.formatToParts(d).forEach(function(p){ out[p.type] = p.value; });
+  }catch(e){
+    out = {year:String(d.getFullYear()), month:pad2(d.getMonth()+1), day:pad2(d.getDate()),
+           hour:pad2(d.getHours()), minute:pad2(d.getMinutes())};
+  }
+  if(out.hour === '24') out.hour = '00';
+  return out;
+}
+function todayKey(){ var p = tzParts(new Date()); return p.year+'-'+p.month+'-'+p.day; }
+function nowHM(){ var p = tzParts(new Date()); return p.hour+':'+p.minute; }
+function nowMinutes(){ var p = tzParts(new Date()); return (+p.hour)*60 + (+p.minute); }
+function slotNow(){ return nowMinutes() < 720 ? 'am' : 'pm'; }
+function shiftKey(key, days){
+  var d = new Date(key + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0,10);
+}
+function keyMD(key){ var p = key.split('-'); return [parseInt(p[1],10), parseInt(p[2],10)]; }
+function mdKey(m,d){ return '2026-'+pad2(m)+'-'+pad2(d); }
+/* Minutes the home time zone is offset from UTC on a given calendar day. Negative west of Greenwich. */
+function tzOffsetMinutes(key){
+  var d = new Date(key + 'T12:00:00Z');
+  var p = tzParts(d);
+  var asUTC = Date.UTC(+p.year, (+p.month)-1, +p.day, +p.hour, +p.minute);
+  return Math.round((asUTC - d.getTime())/60000);
+}
+/* A wall-clock time on a home-time-zone calendar day -> the real instant, as ISO. */
+function localToISO(key, hm){
+  var off = tzOffsetMinutes(key);
+  var ms = Date.parse(key + 'T' + hm + ':00Z') - off*60000;
+  return new Date(ms).toISOString();
+}
+function isoToLabel(iso){
+  if(!iso) return '';
+  var p = tzParts(new Date(iso));
+  var h = +p.hour, ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12; if(h === 0) h = 12;
+  return h + ':' + p.minute + ' ' + ap;
+}
+function isoToHM(iso){ var p = tzParts(new Date(iso)); return p.hour+':'+p.minute; }
+function isoToMinutes(iso){ var p = tzParts(new Date(iso)); return (+p.hour)*60 + (+p.minute); }
+/* "Past" means the slot's window has closed, so a missing entry is a HOLE IN THE RECORD rather
+   than a slot nobody has got to yet. The distinction is the whole reason the Log has both a
+   "No record" state and an "Upcoming" one, and getting it wrong in the cheap direction — treating
+   today's morning as past from midnight — puts "Nobody logged this slot" on the screen at 7am,
+   an hour before the person who logs it is even awake. Morning closes at noon; the night slot is
+   never past on the day it belongs to, because the day is not over. */
+function isPast(key, slot){
+  var t = todayKey();
+  if(key < t) return true;
+  if(key > t) return false;
+  return slot === 'am' ? nowMinutes() >= 720 : false;
+}
+function inTrip(key){ return key >= TRIP_START && key <= TRIP_END; }
+function dowName(key){
+  var names = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  return names[new Date(key + 'T12:00:00Z').getUTCDay()];
+}
+function dowShort(key){
+  var names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return names[new Date(key + 'T12:00:00Z').getUTCDay()];
+}
+function moShort(m){ return m === 8 ? 'Aug' : (m === 9 ? 'Sept' : 'Oct'); }
+function moLong(m){ return m === 8 ? 'August' : (m === 9 ? 'September' : 'October'); }
+function dayLabel(key){ var md = keyMD(key); return moShort(md[0]) + ' ' + md[1]; }
+function tripDays(){
+  var out = [], k = TRIP_START;
+  while(k <= TRIP_END){ out.push(k); k = shiftKey(k, 1); }
+  return out;
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---------- the coverage calendar ----------
+   EXAMPLE sitter ranges — edit dayInfo() below for your own dates. Aug 27-30 and
+   Oct 1-2 are left with nobody confirmed to inject, to demonstrate the amber state. Amber is for a gap in
+   coverage and for lateness. It is never red — red on this page means do not inject. */
+function dayInfo(key){
+  var md = keyMD(key), m = md[0], d = md[1];
+  var info = {key:key, m:m, d:d, sitter:null, shots:null, needs:false};
+  if(m === 8 && d >= 21 && d <= 26){ info.sitter = 'sittera'; info.shots = 'backup'; }
+  else if(m === 8 && d >= 27 && d <= 30){ info.sitter = 'neigh'; info.needs = true; }
+  else if((m === 8 && d === 31) || (m === 9 && d <= 21)){ info.sitter = 'sitterb'; info.shots = 'sitterb'; }
+  else if(m === 9 && d >= 22){ info.sitter = 'sittera'; info.shots = 'backup'; }
+  else if(m === 10 && d === 1){ info.sitter = 'sittera'; info.needs = true; }
+  else if(m === 10){ info.needs = true; }
+  return info;
+}
+/* The backup's window is read off the same model the calendar draws, so the contact card and the grid
+   can never disagree. They did in the mock, and a sitter reading both would not know which won. */
+function shotWindows(who){
+  var runs = [], cur = null;
+  tripDays().forEach(function(k){
+    if(dayInfo(k).shots === who){
+      if(cur && shiftKey(cur.to, 1) === k) cur.to = k;
+      else { cur = {from:k, to:k}; runs.push(cur); }
+    } else cur = null;
+  });
+  return runs;
+}
+function windowSentence(who){
+  var runs = shotWindows(who);
+  if(!runs.length) return '';
+  return runs.map(function(r){
+    return r.from === r.to ? dayLabel(r.from) : dayLabel(r.from) + '–' + dayLabel(r.to);
+  }).join(' & ');
+}
+
+/* ---------- rows ----------
+   One row per (log_date, slot, entry_type). rows is keyed the same way, so a re-log replaces
+   rather than appends, which is what "the newest entry wins" means mechanically. */
+var rows = {};
+var queue = [];
+var reachedServer = false;
+
+function rowKey(date, slot, type){ return date + '|' + slot + '|' + type; }
+function put(r){
+  if(!r || !r.log_date || !r.slot) return;
+  rows[rowKey(r.log_date, r.slot, r.entry_type || 'dose')] = r;
+}
+function merge(list){ (list || []).forEach(put); }
+function foodRow(date, slot){ return rows[rowKey(date, slot, 'food')] || null; }
+function doseRow(date, slot){ return rows[rowKey(date, slot, 'dose')] || null; }
+function allRows(){
+  var out = [];
+  for(var k in rows) if(Object.prototype.hasOwnProperty.call(rows, k)) out.push(rows[k]);
+  return out;
+}
+
+/* THE GATE. Four states, and the Today renderer keys off nothing else.
+   closed  - a dose row exists. No dose control is rendered. This is the double-dose guard.
+   nofood  - the food row says he did not eat. Red lock, do not inject.
+   ready   - the food row says he ate. The dose control exists.
+   locked  - no food row yet. Grey lock, no dose control. */
+function shotState(date, slot){
+  if(doseRow(date, slot)) return 'closed';
+  var f = foodRow(date, slot);
+  if(!f) return 'locked';
+  return f.ate === true ? 'ready' : 'nofood';
+}
+
+function storageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function storageSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function loadLocal(){
+  try{ merge(JSON.parse(storageGet(LS_ROWS) || '[]')); }catch(e){}
+  try{ queue = JSON.parse(storageGet(LS_QUEUE) || '[]'); }catch(e){ queue = []; }
+}
+function saveLocal(){
+  storageSet(LS_ROWS, JSON.stringify(allRows()));
+  storageSet(LS_QUEUE, JSON.stringify(queue));
+}
+
+/* ---------- the write path ----------
+   Optimistic: the row lands in memory and on the phone first, so a sitter with no signal still
+   sees what she just logged and the next person on the same phone does too. The queue drains on
+   the next successful call. A queued row is the ONLY thing that puts the "the owners cannot see this
+   yet" line on the screen — the default state never announces its own machinery. */
+function writeRow(r, done){
+  r.entry_type = r.entry_type || 'dose';
+  put(r);
+  saveLocal();
+  render();
+  send(r, function(ok){
+    if(!ok){
+      queue = queue.filter(function(q){
+        return rowKey(q.log_date, q.slot, q.entry_type) !== rowKey(r.log_date, r.slot, r.entry_type);
+      });
+      queue.push(r);
+      saveLocal();
+      render();
+    }
+    if(done) done(ok);
+  });
+}
+function send(r, cb){
+  var req;
+  try{
+    req = fetch(API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(r)
+    });
+  }catch(e){ cb(false); return; }
+  if(!req || !req.then){ cb(false); return; }
+  req.then(function(res){
+    if(res && res.ok){ reachedServer = true; drain(); cb(true); }
+    else cb(false);
+  }, function(){ cb(false); });
+}
+function drain(){
+  if(!queue.length) return;
+  var pending = queue.slice();
+  queue = [];
+  saveLocal();
+  pending.forEach(function(r){
+    send(r, function(ok){
+      if(!ok){ queue.push(r); saveLocal(); }
+      render();
+    });
+  });
+}
+function pull(){
+  var req;
+  try{ req = fetch(API, {headers:{'Accept':'application/json'}}); }catch(e){ return; }
+  if(!req || !req.then) return;
+  req.then(function(res){ return res && res.ok ? res.json() : null; })
+     .then(function(list){
+       if(!list || !list.length && !Array.isArray(list)) return;
+       reachedServer = true;
+       merge(list);
+       saveLocal();
+       drain();
+       render(true);   /* quiet: never rebuild Today under somebody's thumb */
+     }, function(){});
+}
+
+/* ---------- reading a row ---------- */
+/* Keyed on the dose values the DATABASE accepts — given / skipped / unsure. The check constraint
+   in migration 0007 is the authority and this map has to agree with it: a page keyed on a fourth
+   spelling renders "undefined" on the one card that matters, which is how this was found. */
+var STATE_META = {
+  given:  {label:'✓ Given · 1 unit', cls:'given'},
+  skipped:{label:'Skipped — no food', cls:'skipped'},
+  unsure: {label:'Not sure', cls:'notsure'}
+};
+function whoName(k){ return PEOPLE[k] ? PEOPLE[k].name : (k || 'Someone'); }
+function whoInit(k){ return PEOPLE[k] ? PEOPLE[k].init : '?'; }
+
+/* ---------- Today ---------- */
+var uiSlot = {};          /* per-slot transient UI: which panel is open, what is picked */
+function ui(slot){
+  if(!uiSlot[slot]) uiSlot[slot] = {panel:'', what:'wet food', foodWho:null, doseWho:null,
+                                    notsure:false, note:false, correct:false};
+  return uiSlot[slot];
+}
+function defaultWho(date, kind){
+  var inf = dayInfo(date);
+  if(kind === 'dose') return inf.shots || inf.sitter || 'backup';
+  return inf.sitter || inf.shots || 'backup';
+}
+function slotTitle(slot){ return slot === 'am' ? 'Daytime' : 'Nighttime'; }
+function slotAim(slot){ return slot === 'am' ? 'Aim for 9–10 AM' : 'Aim for 9–10 PM'; }
+function slotClock(slot){ return slot === 'am' ? '9:00 AM' : '9:00 PM'; }
+function windowLate(slot){
+  var m = nowMinutes();
+  if(slot === 'am') return m > 660;          /* past 11:00 */
+  return m > 1380 || m < 300;                /* past 23:00, or the small hours */
+}
+
+function pickRow(id, values, sel, labels){
+  return '<div class="pick-row" id="' + id + '">' + values.map(function(v, i){
+    return '<button class="pick' + (v === sel ? ' sel' : '') + '" data-pick="' + id +
+           '" data-v="' + esc(v) + '">' + esc(labels ? labels[i] : v) + '</button>';
+  }).join('') + '</div>';
+}
+function whoPickRow(id, sel){
+  var keys = ['backup','sittera','sitterb','neigh'];
+  return pickRow(id, keys, sel, keys.map(function(k){ return PEOPLE[k].name; }));
+}
+
+function foodCardHtml(date, slot){
+  var u = ui(slot);
+  var f = foodRow(date, slot);
+  var h = '<div class="card dose-slot' + (f ? (f.ate ? ' closed' : ' closed-skip') : '') +
+          '" id="food-' + slot + '">';
+  h += '<div class="kicker">' + slotTitle(slot) + ' · Food';
+  if(f) h += ' <span class="badge ' + (f.ate ? 'given' : 'skipped') + '" style="margin-left:6px">' +
+             (f.ate ? '✓ He ate' : 'Wouldn’t eat') + '</span>';
+  h += '</div>';
+
+  if(f){
+    if(f.ate){
+      h += '<div class="slot-big">' + esc(f.food_what || 'Food') + ' · ' + isoToLabel(f.occurred_at) + '</div>';
+      h += '<div class="slot-meta">Seen by ' + esc(whoName(f.given_by)) +
+           '. Any food counts toward the shot.</div>';
+    } else {
+      h += '<div class="slot-big">He wouldn’t eat · ' + isoToLabel(f.occurred_at) + '</div>';
+      h += '<div class="slot-meta">Logged by ' + esc(whoName(f.given_by)) +
+           '. The dose is skipped — that is the rule, and a skipped dose is safe.</div>';
+      h += '<a class="btn primary small" style="margin-top:12px" href="sms:5550103,5550104">' +
+           '\u{1F4AC} Text the owners</a>';
+    }
+    if(f.note) h += '<div class="slot-meta" style="margin-top:8px;font-style:italic">' + esc(f.note) + '</div>';
+    h += '<div class="time-row"><label for="ft-' + slot + '">Adjust time</label>' +
+         '<input type="time" id="ft-' + slot + '" value="' + isoToHM(f.occurred_at) +
+         '" data-fixtime="food:' + slot + '"></div>';
+    h += '<button class="link-quiet" data-act="note-toggle" data-slot="' + slot + '">' +
+         (u.note ? 'Hide the note' : 'Add a note?') + '</button>';
+    if(u.note){
+      h += '<textarea class="note-ta" rows="2" id="fn-' + slot +
+           '" placeholder="Optional — anything worth remembering">' + esc(f.note || '') + '</textarea>';
+      h += '<button class="btn quiet small" data-act="note-save" data-kind="food" data-slot="' + slot + '">Save note</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  if(u.panel === 'yes'){
+    h += '<div class="eat-note">✓ He ate — log what and who saw it.</div>';
+    h += '<div class="pick-label">What did he eat?</div>';
+    h += pickRow('what-' + slot, FOOD_KINDS, u.what, ['Wet food','Dry food','Churu']);
+    h += '<div class="time-row"><label for="fet-' + slot + '">When</label>' +
+         '<input type="time" id="fet-' + slot + '" value="' + nowHM() + '"></div>';
+    h += '<div class="pick-label">Who saw it?</div>';
+    h += whoPickRow('fwho-' + slot, u.foodWho || defaultWho(date, 'food'));
+    h += '<button class="btn good" style="margin-top:12px" data-act="food-save" data-slot="' + slot +
+         '">Save — he ate</button>';
+    h += '<button class="link-quiet" data-act="food-back" data-slot="' + slot + '">← Back</button>';
+  } else if(u.panel === 'no'){
+    h += '<div class="nofood-panel">';
+    h += '<h4>No food, no shot.</h4>';
+    h += '<p>If he won’t touch the wet food, try a churu stick. If he still won’t eat, the dose is ' +
+         'skipped — that’s the rule, and a skipped dose is safe.</p>';
+    h += '<div class="pick-label">Who’s logging this?</div>';
+    h += whoPickRow('nwho-' + slot, u.foodWho || defaultWho(date, 'food'));
+    h += '<div class="emg-btns">';
+    h += '<button class="btn redline" data-act="food-skip" data-slot="' + slot +
+         '">Log it: Skipped — no food</button>';
+    h += '<a class="btn primary" href="sms:5550103,5550104">\u{1F4AC} Text the owners</a>';
+    h += '</div></div>';
+    h += '<button class="link-quiet" data-act="food-back" data-slot="' + slot +
+         '">← Back — he’s eating now</button>';
+  } else {
+    h += '<div class="step-label"><span class="step-num">1</span> Did Mocu eat?</div>';
+    h += '<p class="food-lede">Anyone at the house can answer this — not just the shot person. ' +
+         '<b>Any food counts toward the shot.</b></p>';
+    h += '<div class="btn-row">';
+    h += '<button class="btn good" data-act="food-yes" data-slot="' + slot + '">Yes, he ate</button>';
+    h += '<button class="btn quiet" data-act="food-no" data-slot="' + slot + '">No / won’t eat</button>';
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function shotCardHtml(date, slot){
+  var u = ui(slot);
+  var state = shotState(date, slot);
+  var d = doseRow(date, slot);
+  var cls = state === 'ready' ? 'shot-ready' : (state === 'nofood' ? 'shot-no' :
+            (state === 'closed' ? (d.dose === 'given' ? 'closed' :
+              (d.dose === 'unsure' ? 'closed-notsure' : 'closed-skip')) : 'shot-wait'));
+  var h = '<div class="card dose-slot ' + cls + '" id="shot-' + slot + '">';
+  h += '<div class="kicker">' + slotTitle(slot) + ' · Shot';
+  if(state === 'closed') h += ' <span class="badge ' + STATE_META[d.dose].cls +
+       '" style="margin-left:6px">' + STATE_META[d.dose].label + '</span>';
+  h += '</div>';
+
+  if(state === 'closed'){
+    h += '<div class="slot-big">' + STATE_META[d.dose].label.replace('✓ ','') +
+         ' · ' + esc(whoName(d.given_by)) + ' · ' + isoToLabel(d.occurred_at) + '</div>';
+    var f = foodRow(date, slot);
+    if(f && f.ate) h += '<div class="slot-meta">He ate first — ' + esc(f.food_what || 'food') +
+                        ' at ' + isoToLabel(f.occurred_at) + '.</div>';
+    if(d.note) h += '<div class="slot-meta" style="margin-top:6px;font-style:italic">' + esc(d.note) + '</div>';
+    h += '<div class="slot-lock">This slot is logged and closed. One dose per slot — never re-dose. ' +
+         'A missed dose is safe; a double dose is an emergency.</div>';
+    h += '<div class="time-row"><label for="dt-' + slot + '">Adjust time</label>' +
+         '<input type="time" id="dt-' + slot + '" value="' + isoToHM(d.occurred_at) +
+         '" data-fixtime="dose:' + slot + '"></div>';
+    h += '<button class="link-quiet" data-act="dnote-toggle" data-slot="' + slot + '">' +
+         (u.note2 ? 'Hide the note' : 'Add a note?') + '</button>';
+    if(u.note2){
+      h += '<textarea class="note-ta" rows="2" id="dn-' + slot +
+           '" placeholder="Optional — anything worth remembering">' + esc(d.note || '') + '</textarea>';
+      h += '<button class="btn quiet small" data-act="note-save" data-kind="dose" data-slot="' + slot + '">Save note</button>';
+    }
+    h += '<button class="link-quiet" data-act="correct-toggle" data-slot="' + slot +
+         '">Logged the wrong thing?</button>';
+    if(u.correct){
+      h += '<div class="correct-panel">';
+      h += '<h4>This corrects the record.</h4>';
+      /* Says "replaces", not "the vet sees both". The row is upserted on
+         (log_date, slot, entry_type), so the previous entry is genuinely gone — there is no
+         history table. Copy that promised the vet both versions would have been the page telling
+         a sitter something about a medical record that is not true. */
+      h += '<p><b>It does not mean give another shot.</b> He has had this slot’s dose. Changing the ' +
+           'entry <b>replaces</b> what is written down — the old entry is not kept.</p>';
+      h += '<div class="btn-row">';
+      h += '<button class="btn quiet small" data-act="correct-do" data-slot="' + slot +
+           '">Change what’s written</button>';
+      h += '<button class="btn quiet small" data-act="correct-toggle" data-slot="' + slot + '">Cancel</button>';
+      h += '</div></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  h += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">';
+  h += '<div style="font-size:28px;font-weight:800">' + slotClock(slot) + '</div>';
+  h += '<span class="window-pill' + (windowLate(slot) && isPast(date, slot) ? ' late' : '') + '">' +
+       slotAim(slot) + '</span>';
+  h += '</div>';
+
+  if(state === 'locked'){
+    h += '<div class="slot-lock">\u{1F512} Locked until the food question is answered. Answer ' +
+         '"Did Mocu eat?" above — saving it unlocks this card. No food, no shot.</div>';
+  } else if(state === 'nofood'){
+    h += '<div class="slot-lock redlock">⛔ No food, no shot — this dose is skipped and logged. ' +
+         '<b>Do not inject.</b> A skipped dose is safe; a double dose is an emergency.</div>';
+  } else {
+    h += '<div class="gate-panel">';
+    h += '<div class="eat-note">✓ He ate — good to go.</div>';
+    h += '<div class="step-label"><span class="step-num">2</span> Give 1 unit</div>';
+    h += '<p style="font-size:16px;color:var(--ink-2);margin-bottom:8px">Scruff of the neck while ' +
+         'he’s eating, needle angled down. <button class="link-quiet" ' +
+         'style="display:inline;padding:0;font-size:16px;width:auto" data-act="open-shot-steps">' +
+         'Need the steps? →</button></p>';
+    h += '<div class="pick-label">Who’s giving it?</div>';
+    h += whoPickRow('dwho-' + slot, u.doseWho || defaultWho(date, 'dose'));
+    var dw = u.doseWho || defaultWho(date, 'dose');
+    if(NO_INJECT.indexOf(PEOPLE[dw] ? PEOPLE[dw].name : '') !== -1){
+      h += '<div class="nofood-panel" style="margin-top:12px"><h4>' + esc(whoName(dw)) +
+           ': no injections.</h4><p>' + esc(whoName(dw)) + ' does not give the shots. Call the backup — ' +
+           'she is the first call in any uncertainty.</p>' +
+           '<a class="btn redline" href="tel:5550102">\u{1F4DE} Call the backup — 555-0102</a>' +
+           '<span class="src" style="display:block;font-size:13px;font-weight:800;color:var(--ink-3);margin-top:8px">' +
+           'Household rule (example)</span></div>';
+    }
+    h += '<div class="time-row"><label for="dgt-' + slot + '">Time given</label>' +
+         '<input type="time" id="dgt-' + slot + '" value="' + nowHM() + '"></div>';
+    h += '<button class="btn primary" data-act="dose-given" data-slot="' + slot +
+         '">I gave it — log it</button>';
+    h += '<button class="link-quiet" data-act="notsure-toggle" data-slot="' + slot +
+         '">Not sure it went in?</button>';
+    if(u.notsure){
+      h += '<div class="notsure-panel">';
+      h += '<h4>Not sure it went in? <b style="color:var(--red-deep)">Do not repeat it.</b></h4>';
+      h += '<p>Wet fur or a faint smell means some missed. Log "not sure" and wait for the next ' +
+           'scheduled dose. <b>A missed dose is safe; a double dose is an emergency.</b></p>';
+      h += '<button class="btn amberline small" data-act="dose-notsure" data-slot="' + slot +
+           '">Log it: Not sure</button>';
+      h += '</div>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderToday(){
+  var date = todayKey();
+  var inf = dayInfo(date);
+  var hd = el('head-date');
+  if(hd) hd.innerHTML = '<span class="dow">' + dowName(date) + '</span><br>' + dayLabel(date);
+
+  var wr = el('who-row'), role = el('who-role');
+  if(wr){
+    var chips = '';
+    if(inf.sitter) chips += '<span class="chip ' + inf.sitter + '"><span class="dot">' +
+      PEOPLE[inf.sitter].init + '</span>' + PEOPLE[inf.sitter].name + ' — at the house</span>';
+    if(inf.shots) chips += '<span class="chip ' + inf.shots + '"><span class="dot">' +
+      PEOPLE[inf.shots].init + '</span>' + PEOPLE[inf.shots].name + ' — shots</span>';
+    if(!inf.shots) chips += '<span class="wk-needs">! Insulin: needs someone</span>';
+    wr.innerHTML = chips;
+  }
+  if(role){
+    if(!inTrip(date)) role.textContent = 'Outside the trip dates (Aug 21 – Oct 2).';
+    else if(!inf.shots) role.textContent =
+      'Nobody is confirmed to give the shots today. Call the backup — 555-0102.';
+    else if(inf.shots === 'sitterb') role.textContent =
+      'Sitter B gives their own shots this stretch. The backup contact is still the first call in any uncertainty.';
+    else role.textContent = PEOPLE[inf.shots].name + ' gives both doses today. ' +
+      (inf.sitter && inf.sitter !== inf.shots
+        ? PEOPLE[inf.sitter].name + ' handles everything else, including any vet trip.'
+        : 'Anyone at the house can log that he ate.');
+  }
+
+  var host = el('today-slots');
+  if(!host) return;
+  var out = '';
+  ['am','pm'].forEach(function(slot){
+    out += foodCardHtml(date, slot);
+    out += shotCardHtml(date, slot);
+  });
+  host.innerHTML = out;
+}
+
+/* ---------- Calendar ---------- */
+var calMode = 'week';
+var weekStart = null;         /* the Sunday that opens the shown week, as a date key */
+var selectedDay = null;
+
+function sundayOf(key){
+  var d = new Date(key + 'T12:00:00Z');
+  return shiftKey(key, -d.getUTCDay());
+}
+function renderWeek(){
+  var host = el('wk-rows');
+  if(!host) return;
+  if(!weekStart) weekStart = sundayOf(clampTrip(todayKey()));
+  var days = [];
+  for(var i = 0; i < 7; i++){
+    var k = shiftKey(weekStart, i);
+    if(inTrip(k)) days.push(k);
+  }
+  var lab = el('wk-label');
+  if(lab) lab.textContent = days.length
+    ? dayLabel(days[0]) + ' – ' + dayLabel(days[days.length - 1]) : '';
+  var t = todayKey();
+  host.innerHTML = days.map(function(k){
+    var inf = dayInfo(k);
+    var cls = 'wk-row' + (inf.needs ? ' needs' : '') + (k === t ? ' today-row' : '');
+    var body = '';
+    if(inf.sitter) body += '<span class="wk-owner" style="background:' + PEOPLE[inf.sitter].bg +
+      '"><span class="dot" style="background:' + PEOPLE[inf.sitter].color + '">' +
+      PEOPLE[inf.sitter].init + '</span>' + PEOPLE[inf.sitter].name + '</span>';
+    if(inf.shots) body += '<span class="wk-owner" style="background:' + PEOPLE[inf.shots].bg +
+      '"><span class="dot" style="background:' + PEOPLE[inf.shots].color + '">' +
+      PEOPLE[inf.shots].init + '</span>shots</span>';
+    else body += '<span class="wk-needs">! Insulin: needs someone</span>';
+    return '<button class="' + cls + '" data-day="' + k + '">' +
+      '<span class="wk-date"><span class="dw">' + dowShort(k) + '</span><span class="dn">' +
+      keyMD(k)[1] + '</span></span><div class="wk-body">' + body + '</div></button>';
+  }).join('');
+  var prev = el('wk-prev'), next = el('wk-next');
+  if(prev) prev.disabled = shiftKey(weekStart, -1) < sundayOf(TRIP_START);
+  if(next) next.disabled = shiftKey(weekStart, 7) > TRIP_END;
+}
+function clampTrip(k){ return k < TRIP_START ? TRIP_START : (k > TRIP_END ? TRIP_END : k); }
+
+function renderMonths(){
+  var host = el('cal-month-root');
+  if(!host) return;
+  var byMonth = {};
+  tripDays().forEach(function(k){
+    var m = keyMD(k)[0];
+    (byMonth[m] = byMonth[m] || []).push(k);
+  });
+  var t = todayKey();
+  var html = '';
+  Object.keys(byMonth).sort(function(a,b){ return a-b; }).forEach(function(m){
+    html += '<div class="cal-month"><h3>' + moLong(+m) + ' 2026</h3><div class="cal-grid">';
+    ['S','M','T','W','T','F','S'].forEach(function(d){ html += '<div class="cal-dow">' + d + '</div>'; });
+    var first = byMonth[m][0];
+    var lead = new Date(first + 'T12:00:00Z').getUTCDay();
+    for(var i = 0; i < lead; i++) html += '<div class="cal-day out"></div>';
+    byMonth[m].forEach(function(k){
+      var inf = dayInfo(k);
+      var cls = 'cal-day' + (inf.needs ? ' needs' : '') + (k === t ? ' today-cell' : '') +
+                (k === selectedDay ? ' selected' : '');
+      var owner = inf.shots
+        ? '<span class="owner" style="background:' + PEOPLE[inf.shots].color + '">' +
+          PEOPLE[inf.shots].init + '</span>'
+        : '<span class="owner amberq">!</span>';
+      var bar = inf.sitter
+        ? '<span class="sitterbar" style="background:' + PEOPLE[inf.sitter].color + '"></span>' : '';
+      html += '<button class="' + cls + '" data-day="' + k + '"><span class="n">' +
+              keyMD(k)[1] + '</span>' + owner + bar + '</button>';
+    });
+    html += '</div></div>';
+  });
+  host.innerHTML = html;
+}
+function selectDay(k){
+  selectedDay = k;
+  var inf = dayInfo(k);
+  var box = el('day-detail');
+  if(!box) return;
+  var md = keyMD(k);
+  var h = '<h3>' + moLong(md[0]) + ' ' + md[1] + '</h3>';
+  h += '<div class="dd-row"><span class="dd-k">House</span><div>' +
+    (inf.sitter ? '<span class="chip ' + inf.sitter + '"><span class="dot">' +
+      PEOPLE[inf.sitter].init + '</span>' + PEOPLE[inf.sitter].name + '</span>'
+      : 'Nobody staying — owners home Oct 2') + '</div></div>';
+  h += '<div class="dd-row"><span class="dd-k">Insulin</span><div>';
+  if(inf.shots){
+    h += '<span class="chip ' + inf.shots + '"><span class="dot">' + PEOPLE[inf.shots].init +
+      '</span>' + PEOPLE[inf.shots].name + ' — both doses</span>';
+    if(inf.shots === 'sitterb') h += '<div style="font-size:15px;color:var(--ink-2);margin-top:6px">' +
+      'Sitter B gives their own shots this stretch. The backup contact is still the first call in any uncertainty.</div>';
+  } else h += '<span class="badge notsure">Needs someone</span>';
+  h += '</div></div>';
+  if(inf.needs) h += '<div class="dd-warn">⚠︎ Insulin: needs someone. Nobody is confirmed ' +
+    'for shots this day yet.</div>';
+  box.innerHTML = h;
+  box.style.display = 'block';
+  renderMonths();
+}
+
+/* ---------- Log ---------- */
+function itemsForDay(key){
+  var out = [];
+  ['am','pm'].forEach(function(slot){
+    var name = slot === 'am' ? 'Daytime' : 'Nighttime';
+    var f = foodRow(key, slot);
+    if(f){
+      out.push({min:isoToMinutes(f.occurred_at), kind:'food', slot:slot, row:f, name:name});
+    }
+    var d = doseRow(key, slot);
+    if(d){
+      out.push({min:isoToMinutes(d.occurred_at), kind:'dose', slot:slot, row:d, name:name});
+    } else {
+      out.push({min:slot === 'am' ? 540 : 1260, kind:'none', slot:slot, row:null, name:name});
+    }
+  });
+  out.sort(function(a,b){ return a.min - b.min; });
+  return out;
+}
+function renderLog(){
+  var host = el('log-entries');
+  var tally = {given:0, skipped:0, unsure:0, norec:0};
+  var out = '';
+  tripDays().forEach(function(key){
+    var any = false;
+    var dayHtml = '';
+    itemsForDay(key).forEach(function(it){
+      if(it.kind === 'food'){
+        any = true;
+        var f = it.row;
+        dayHtml += '<div class="slot food"><span class="ampm">Food</span><div class="s-body">' +
+          '<div class="s-top"><span class="badge ' + (f.ate ? 'given' : 'skipped') + '">' +
+          (f.ate ? 'Ate · ' + esc(f.food_what || 'food') : 'Wouldn’t eat') + '</span></div>' +
+          '<div class="s-meta">' + (f.ate ? 'Seen by ' : 'Logged by ') + esc(whoName(f.given_by)) +
+          ' · ' + isoToLabel(f.occurred_at) + '</div>' +
+          (f.note ? '<div class="s-note">' + esc(f.note) + '</div>' : '') +
+          '</div></div>';
+      } else if(it.kind === 'dose'){
+        any = true;
+        var d = it.row;
+        tally[d.dose] = (tally[d.dose] || 0) + 1;
+        dayHtml += '<div class="slot"><span class="ampm">' + it.name + '</span><div class="s-body">' +
+          '<div class="s-top"><span class="badge ' + STATE_META[d.dose].cls + '">' +
+          STATE_META[d.dose].label + '</span></div>' +
+          '<div class="s-meta">' + esc(whoName(d.given_by)) + ' · ' + isoToLabel(d.occurred_at) +
+          ' · ate: ' + (d.ate === true ? 'yes' : (d.ate === false ? 'no' : 'not recorded')) + '</div>' +
+          (d.note ? '<div class="s-note">' + esc(d.note) + '</div>' : '') +
+          '<button class="s-fix" data-act="fix-explain">Fix this entry</button>' +
+          '<div class="s-fixnote">Corrections are made on the Today card for that slot, and only ' +
+          'while the slot is today. A correction replaces the entry — the old one is not kept.</div>' +
+          '</div></div>';
+      } else if(isPast(key, it.slot)){
+        any = true;
+        tally.norec++;
+        dayHtml += '<div class="slot norec"><span class="ampm">' + it.name + '</span><div class="s-body">' +
+          '<div class="s-top"><span class="badge norec">No record</span></div>' +
+          '<div class="s-meta">Nobody logged this slot — a hole in the record, not a skip.</div>' +
+          '</div></div>';
+      } else {
+        var isNext = key === todayKey() && it.slot === slotNow();
+        dayHtml += '<div class="slot future"><span class="ampm">' + it.name + '</span><div class="s-body">' +
+          '<div class="s-top"><span class="badge upcoming">' +
+          (isNext ? 'Up next' : 'Upcoming') + '</span></div></div></div>';
+      }
+    });
+    if(key <= todayKey() || any || key <= shiftKey(todayKey(), 2)){
+      out += '<div class="log-day"><h3>' + dowName(key) + ' · ' + dayLabel(key) + '</h3>' +
+             dayHtml + '</div>';
+    }
+  });
+  if(host) host.innerHTML = out;
+  setText('t-given', tally.given || 0);
+  setText('t-skipped', tally.skipped || 0);
+  setText('t-notsure', tally.unsure || 0);
+  setText('t-norec', tally.norec || 0);
+
+  var sync = el('sync-line');
+  if(sync){
+    sync.innerHTML = queue.length
+      ? '<div class="sync-line">Saved on this phone. the owners cannot see it yet — ' + queue.length +
+        ' entr' + (queue.length === 1 ? 'y is' : 'ies are') + ' waiting for signal. They send ' +
+        'themselves as soon as there is any.</div>'
+      : '';
+  }
+  renderVetTable();
+}
+
+/* The vet grid: the last 14 days that have happened, oldest first, so it reads like a chart. */
+function vetDays(){
+  var end = clampTrip(todayKey());
+  var out = [];
+  for(var i = 13; i >= 0; i--){
+    var k = shiftKey(end, -i);
+    if(inTrip(k)) out.push(k);
+  }
+  return out;
+}
+function vetCell(key, slot){
+  var d = doseRow(key, slot);
+  if(d){
+    var L = d.dose === 'given' ? 'G' : (d.dose === 'skipped' ? 'S' : 'N');
+    var cls = d.dose === 'given' ? 'g' : (d.dose === 'skipped' ? 's' : 'n');
+    return '<span class="' + cls + '">' + L + ' (' + whoInit(d.given_by) + ') ' +
+           isoToLabel(d.occurred_at) + '</span>';
+  }
+  return isPast(key, slot) ? '<span class="h">—</span>' : '<span class="h"></span>';
+}
+function renderVetTable(){
+  var t = el('vet-table');
+  if(!t) return;
+  var rowsHtml = '<tr><th>Day</th><th>AM</th><th>PM</th><th>Notes</th></tr>';
+  vetDays().forEach(function(key){
+    var notes = [];
+    ['am','pm'].forEach(function(slot){
+      var d = doseRow(key, slot);
+      var tag = slot === 'am' ? 'AM' : 'PM';
+      if(d && d.note) notes.push(tag + ': ' + d.note);
+      if(!d && isPast(key, slot)) notes.push(tag + ': no record');
+      var f = foodRow(key, slot);
+      if(f) notes.push(f.ate
+        ? 'Ate ' + (f.food_what || 'food') + ' ' + isoToLabel(f.occurred_at) +
+          ' (seen: ' + whoName(f.given_by) + ')'
+        : 'Would not eat ' + isoToLabel(f.occurred_at) + ' (' + whoName(f.given_by) + ')');
+    });
+    rowsHtml += '<tr><td>' + dayLabel(key) + '</td><td>' + vetCell(key, 'am') + '</td><td>' +
+      vetCell(key, 'pm') + '</td><td class="note-cell">' + esc(notes.join(' · ')) + '</td></tr>';
+  });
+  t.innerHTML = rowsHtml;
+}
+function logAsText(){
+  var lines = ['Mocu — insulin log (EXAMPLE: 1 unit Semglee, every 12 hours)',
+               'G=given  S=skipped(no food)  N=not sure  —=no record', ''];
+  tripDays().forEach(function(key){
+    if(key > todayKey()) return;
+    ['am','pm'].forEach(function(slot){
+      var label = dayLabel(key) + ' ' + (slot === 'am' ? 'AM' : 'PM') + ': ';
+      var d = doseRow(key, slot);
+      if(d){
+        var L = d.dose === 'given' ? 'G' : (d.dose === 'skipped' ? 'S' : 'N');
+        lines.push(label + L + ' ' + isoToLabel(d.occurred_at) + ' (' + whoName(d.given_by) +
+          ', ate: ' + (d.ate === true ? 'yes' : (d.ate === false ? 'no' : 'not recorded')) + ')' +
+          (d.note ? ' — ' + d.note : ''));
+      } else if(isPast(key, slot)) lines.push(label + '— no record');
+      var f = foodRow(key, slot);
+      if(f) lines.push(dayLabel(key) + ' FOOD: ' + (f.ate
+        ? (f.food_what || 'food') + ' ' + isoToLabel(f.occurred_at) + ' (seen: ' + whoName(f.given_by) + ')'
+        : 'would not eat ' + isoToLabel(f.occurred_at) + ' (' + whoName(f.given_by) + ')') +
+        (f.note ? ' — ' + f.note : ''));
+    });
+  });
+  return lines.join('\n');
+}
+
+/* ---------- render ---------- */
+function el(id){ return document.getElementById(id); }
+function setText(id, v){ var n = el(id); if(n) n.textContent = v; }
+/* True while somebody is part-way through an entry: a panel is open, a note is being typed, or a
+   correction is being considered. The background poll must not rebuild the Today cards in that
+   state — innerHTML is replaced wholesale, so a time she typed at second 89 of the 90-second
+   refresh silently reverts to "now" under her thumb, and a half-written note disappears. Found by
+   driving the deployed page 2026-08-21. The Log and Calendar still refresh; only Today holds. */
+function editingToday(){
+  for(var s in uiSlot){
+    if(!Object.prototype.hasOwnProperty.call(uiSlot, s)) continue;
+    var u = uiSlot[s];
+    if(u.panel || u.note || u.note2 || u.correct || u.notsure) return true;
+  }
+  return false;
+}
+function render(quiet){
+  try{ if(!(quiet && editingToday())) renderToday(); }catch(e){}
+  try{ renderLog(); }catch(e){}
+  try{ renderWeek(); renderMonths(); }catch(e){}
+  try{
+    var jw = el('backup-window');
+    if(jw){
+      var w = windowSentence('backup');
+      jw.textContent = (w ? 'Shots ' + w + '. ' : '') +
+        'Call them first in any uncertainty, including during Sitter B’s weeks.';
+    }
+  }catch(e){}
+}
+
+/* ---------- actions ---------- */
+function toast(msg){
+  var t = el('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function pickedValue(rowId, fallback){
+  var host = el(rowId);
+  if(!host || !host.querySelector) return fallback;
+  var sel = host.querySelector('.pick.sel');
+  return sel ? sel.getAttribute('data-v') : fallback;
+}
+function timeValue(id, fallback){
+  var n = el(id);
+  return (n && n.value) ? n.value : fallback;
+}
+
+function saveFood(slot, ate){
+  var date = todayKey();
+  var u = ui(slot);
+  var whoId = ate
+    ? pickedValue('fwho-' + slot, u.foodWho || defaultWho(date, 'food'))
+    : pickedValue('nwho-' + slot, u.foodWho || defaultWho(date, 'food'));
+  var hm = ate ? timeValue('fet-' + slot, nowHM()) : nowHM();
+  var what = ate ? pickedValue('what-' + slot, u.what) : null;
+  u.panel = '';
+  writeRow({
+    log_date: date, slot: slot, entry_type: 'food',
+    ate: ate, food_what: what, given_by: whoId,
+    occurred_at: localToISO(date, hm), note: null
+  });
+  if(!ate){
+    /* The refusal closes the dose too. Written as its own row so the vet grid and the tally see a
+       skipped dose, not just an absent one. */
+    writeRow({
+      log_date: date, slot: slot, entry_type: 'dose',
+      ate: false, dose: 'skipped', given_by: whoId,
+      occurred_at: localToISO(date, hm),
+      note: 'Skipped — he would not eat.'
+    });
+    toast('Logged: Skipped — no food');
+  } else {
+    toast('Food logged — shot unlocked');
+  }
+}
+function saveDose(slot, dose){
+  var date = todayKey();
+  var u = ui(slot);
+  var whoId = pickedValue('dwho-' + slot, u.doseWho || defaultWho(date, 'dose'));
+  var hm = timeValue('dgt-' + slot, nowHM());
+  var f = foodRow(date, slot);
+  u.notsure = false;
+  u.correct = false;
+  writeRow({
+    log_date: date, slot: slot, entry_type: 'dose',
+    ate: f ? f.ate : null, dose: dose, given_by: whoId,
+    occurred_at: localToISO(date, hm),
+    note: dose === 'unsure' ? 'Not sure it went in — did not repeat.' : null
+  });
+  toast(dose === 'given' ? 'Logged: Given · ' + isoToLabel(localToISO(date, hm))
+                         : 'Logged: Not sure');
+}
+function fixTime(kind, slot, hm){
+  var date = todayKey();
+  var r = kind === 'food' ? foodRow(date, slot) : doseRow(date, slot);
+  if(!r || !hm) return;
+  var copy = {};
+  for(var k in r) if(Object.prototype.hasOwnProperty.call(r, k)) copy[k] = r[k];
+  copy.occurred_at = localToISO(date, hm);
+  writeRow(copy);
+  toast('Time updated · ' + isoToLabel(copy.occurred_at));
+}
+function saveNote(kind, slot){
+  var date = todayKey();
+  var r = kind === 'food' ? foodRow(date, slot) : doseRow(date, slot);
+  if(!r) return;
+  var box = el((kind === 'food' ? 'fn-' : 'dn-') + slot);
+  var copy = {};
+  for(var k in r) if(Object.prototype.hasOwnProperty.call(r, k)) copy[k] = r[k];
+  copy.note = box && box.value ? box.value.slice(0, 2000) : null;
+  var u = ui(slot);
+  if(kind === 'food') u.note = false; else u.note2 = false;
+  writeRow(copy);
+  toast('Note saved');
+}
+/* A correction removes the dose row from view so the slot reopens at "ready". The row on the
+   server is not deleted — the re-log upserts over it, which is what makes the newest entry win. */
+function reopenDose(slot){
+  var date = todayKey();
+  delete rows[rowKey(date, slot, 'dose')];
+  ui(slot).correct = false;
+  saveLocal();
+  render();
+  toast('Slot reopened — log the correct entry');
+}
+
+function showTab(name){
+  ['today','calendar','log','guide'].forEach(function(t){
+    var v = el('view-' + t), b = el('tab-' + t);
+    if(v) v.classList.toggle('active', t === name);
+    if(b){
+      b.classList.toggle('active', t === name);
+      b.setAttribute('aria-selected', t === name ? 'true' : 'false');
+    }
+  });
+  try{ window.scrollTo({top:0}); }catch(e){}
+}
+function openGuideSection(id){
+  showTab('guide');
+  var s = el(id);
+  if(s && !s.classList.contains('open')) s.classList.add('open');
+  setTimeout(function(){
+    try{ if(s && s.scrollIntoView) s.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){}
+  }, 60);
+}
+function setCalMode(mode){
+  calMode = mode;
+  var w = el('cal-week'), m = el('cal-month-root');
+  if(w) w.style.display = mode === 'week' ? 'block' : 'none';
+  if(m) m.style.display = mode === 'month' ? 'block' : 'none';
+  var bw = el('ct-week'), bm = el('ct-month');
+  if(bw) bw.classList.toggle('on', mode === 'week');
+  if(bm) bm.classList.toggle('on', mode === 'month');
+}
+function copyLog(){
+  var txt = logAsText();
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(
+        function(){ toast('Log copied — paste it anywhere'); },
+        function(){ toast('Copy blocked — select the grid instead'); });
+      return;
+    }
+  }catch(e){}
+  toast('Copy blocked — select the grid instead');
+}
+
+/* ---------- one delegated listener, so re-rendered HTML never loses its handlers ---------- */
+function onTap(ev){
+  var t = ev.target;
+  if(!t || !t.closest) return;
+
+  var tab = t.closest('[data-tab]');
+  if(tab){ showTab(tab.getAttribute('data-tab')); return; }
+
+  var sec = t.closest('[data-sec]');
+  if(sec){
+    var s = el(sec.getAttribute('data-sec'));
+    if(s) s.classList.toggle('open');
+    return;
+  }
+
+  var cal = t.closest('[data-cal]');
+  if(cal){ setCalMode(cal.getAttribute('data-cal')); return; }
+
+  var wk = t.closest('[data-wk]');
+  if(wk){
+    var step = parseInt(wk.getAttribute('data-wk'), 10) * 7;
+    var next = shiftKey(weekStart, step);
+    if(next >= sundayOf(TRIP_START) && next <= TRIP_END){ weekStart = next; renderWeek(); }
+    return;
+  }
+
+  var day = t.closest('[data-day]');
+  if(day){ selectDay(day.getAttribute('data-day')); return; }
+
+  var pick = t.closest('[data-pick]');
+  if(pick){
+    var host = el(pick.getAttribute('data-pick'));
+    if(host && host.children){
+      for(var i = 0; i < host.children.length; i++) host.children[i].classList.remove('sel');
+    }
+    pick.classList.add('sel');
+    var id = pick.getAttribute('data-pick'), v = pick.getAttribute('data-v');
+    var sl = id.slice(id.indexOf('-') + 1);
+    var u = ui(sl);
+    if(id.indexOf('what-') === 0) u.what = v;
+    else if(id.indexOf('fwho-') === 0 || id.indexOf('nwho-') === 0) u.foodWho = v;
+    else if(id.indexOf('dwho-') === 0){ u.doseWho = v; renderToday(); }
+    return;
+  }
+
+  var fix = t.closest('.s-fix');
+  if(fix){
+    var n = fix.nextElementSibling;
+    if(n) n.style.display = n.style.display === 'block' ? 'none' : 'block';
+    return;
+  }
+
+  var act = t.closest('[data-act]');
+  if(!act) return;
+  var a = act.getAttribute('data-act');
+  var slot = act.getAttribute('data-slot');
+
+  if(a === 'emergency'){ openGuideSection('sec-emergency'); return; }
+  if(a === 'open-shot-steps'){ openGuideSection('sec-shot'); return; }
+  if(a === 'copy-log'){ copyLog(); return; }
+  if(a === 'print'){ try{ window.print(); }catch(e){} return; }
+  if(a === 'vet-toggle'){
+    var v = el('vetview'), b = el('vet-toggle');
+    if(v){
+      var open = v.style.display !== 'none';
+      v.style.display = open ? 'none' : 'block';
+      if(b) b.textContent = open ? 'Vet view' : 'Hide vet view';
+    }
+    return;
+  }
+  if(a === 'food-yes'){ ui(slot).panel = 'yes'; renderToday(); return; }
+  if(a === 'food-no'){ ui(slot).panel = 'no'; renderToday(); return; }
+  if(a === 'food-back'){ ui(slot).panel = ''; renderToday(); return; }
+  if(a === 'food-save'){ saveFood(slot, true); return; }
+  if(a === 'food-skip'){ saveFood(slot, false); return; }
+  if(a === 'dose-given'){ saveDose(slot, 'given'); return; }
+  if(a === 'dose-notsure'){ saveDose(slot, 'unsure'); return; }
+  if(a === 'notsure-toggle'){ ui(slot).notsure = !ui(slot).notsure; renderToday(); return; }
+  if(a === 'note-toggle'){ ui(slot).note = !ui(slot).note; renderToday(); return; }
+  if(a === 'dnote-toggle'){ ui(slot).note2 = !ui(slot).note2; renderToday(); return; }
+  if(a === 'note-save'){ saveNote(act.getAttribute('data-kind'), slot); return; }
+  if(a === 'correct-toggle'){ ui(slot).correct = !ui(slot).correct; renderToday(); return; }
+  if(a === 'correct-do'){ reopenDose(slot); return; }
+}
+function onChange(ev){
+  var t = ev.target;
+  if(!t || !t.getAttribute) return;
+  var f = t.getAttribute('data-fixtime');
+  if(!f) return;
+  var parts = f.split(':');
+  fixTime(parts[0], parts[1], t.value);
+}
+
+/* ---------- init ---------- */
+loadLocal();
+render();
+if(!weekStart) weekStart = sundayOf(clampTrip(todayKey()));
+setCalMode('week');
+renderWeek();
+
+try{ document.addEventListener('click', onTap); }catch(e){}
+try{ document.addEventListener('change', onChange); }catch(e){}
+try{
+  if(navigator && navigator.serviceWorker){
+    navigator.serviceWorker.register('mocu-sw.js').then(function(){}, function(){});
+  }
+}catch(e){}
+try{ window.addEventListener('online', function(){ drain(); pull(); }); }catch(e){}
+pull();
+setInterval(pull, 90000);
+</script>
+</body>
+</html>
