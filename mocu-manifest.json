@@ -1,0 +1,25 @@
+{
+  "id": "./mocu-sitter-app.html",
+  "name": "Mocu \u2014 pet-sitter insulin log",
+  "short_name": "Mocu",
+  "description": "A pet-sitter insulin log, calendar and manual \u2014 template with example data. 1 unit every 12 hours, with food first.",
+  "start_url": "./mocu-sitter-app.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#F4F1EB",
+  "background_color": "#F4F1EB",
+  "icons": [
+    {
+      "src": "mocu-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "mocu-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

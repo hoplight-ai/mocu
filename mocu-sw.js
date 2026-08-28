@@ -14,10 +14,14 @@
 // version will keep serving it. That is the standing hazard with any service worker and the
 // reason the version string is the first line of the file.
 
-const CACHE = "mocu-template-v1";
+const CACHE = "mocu-template-v2";
 
 const ASSETS = [
   './mocu-sitter-app.html',
+  './mocu-manifest.json',
+  './mocu-icon-180.png',
+  './mocu-icon-192.png',
+  './mocu-icon-512.png',
   'figures/01-pen-anatomy.jpg',
   'figures/02-needle-parts.jpg',
   'figures/03-fig-a-attach.jpg',

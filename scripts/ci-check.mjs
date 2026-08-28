@@ -18,7 +18,8 @@ function check(name, ok, detail) {
 }
 
 const ASSETS = [
-  "mocu-sitter-app.html", "mocu-sw.js", "api/mocu-log.js",
+  "mocu-sitter-app.html", "mocu-sw.js", "api/mocu-log.js", "mocu-manifest.json",
+  "mocu-icon-180.png", "mocu-icon-192.png", "mocu-icon-512.png", "mocu-card-1200x630.png",
   "supabase/migrations/0001_mocu_log.sql", "scripts/leak-check.mjs",
   "figures/01-pen-anatomy.jpg", "figures/02-needle-parts.jpg", "figures/03-fig-a-attach.jpg",
   "figures/04-fig-c-dial-2.jpg", "figures/05-fig-d-caps.jpg", "figures/06-fig-e-safety-test.jpg",
@@ -56,6 +57,46 @@ for (const ref of html.match(/figures\/[\w.-]+\.jpg/g) || []) {
 // the service worker precaches the page it falls back to
 const sw = readFileSync(join(ROOT, "mocu-sw.js"), "utf8");
 check("sw precaches the page", sw.includes("./mocu-sitter-app.html"));
+
+// The home-screen icon is the assertion that earns its place here. It pointed at
+// figures/01-pen-anatomy.jpg — a photograph of an insulin pen — which is a real file, so every
+// "does the referenced file exist" check passed while the sitter's phone showed a syringe.
+// Existence was never the question; what the file IS was.
+const touch = html.match(/rel="apple-touch-icon" href="([^"]+)"/);
+check("page declares a touch icon", !!touch);
+if (touch) {
+  check(`touch icon is a PNG icon, not a photograph: ${touch[1]}`,
+        /^mocu-icon-\d+\.png$/.test(touch[1]),
+        `apple-touch-icon points at ${touch[1]}. It must be one of the generated mocu-icon-*.png files; scripts/mocu-icons.mjs renders them.`);
+  check(`touch icon exists: ${touch[1]}`, existsSync(join(ROOT, touch[1])));
+}
+
+// A relative og:image renders as a blank card in iMessage and reports no error anywhere.
+const og = html.match(/property="og:image" content="([^"]+)"/);
+check("page declares an og:image", !!og);
+if (og) check("og:image is an absolute URL", /^https:\/\//.test(og[1]), og[1]);
+
+// A manifest that 404s is worse than none: the browser offers to install the app and then
+// installs it unnamed.
+const mf = html.match(/rel="manifest" href="([^"]+)"/);
+check("page links a manifest", !!mf);
+if (mf) {
+  const mfPath = join(ROOT, mf[1]);
+  check(`the manifest it links exists: ${mf[1]}`, existsSync(mfPath));
+  if (existsSync(mfPath)) {
+    let j = null;
+    try { j = JSON.parse(readFileSync(mfPath, "utf8")); } catch {}
+    check("the manifest parses", !!j);
+    if (j) {
+      check("the manifest names the app", !!j.name && !!j.short_name);
+      check("the manifest asks for a standalone launch", j.display === "standalone");
+      check("the manifest carries 192 and 512 icons", (j.icons || []).length >= 2);
+      for (const ic of j.icons || []) {
+        check(`manifest icon ${ic.sizes} exists: ${ic.src}`, existsSync(join(ROOT, ic.src)));
+      }
+    }
+  }
+}
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
