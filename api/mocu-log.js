@@ -1,4 +1,5 @@
-// /api/mocu-log — GET the dose log, POST one slot's entry. Server-side read/write of
+// /api/mocu-log — GET the dose log, POST one slot's entry, DELETE one slot's entry.
+// Server-side read/write of
 // public.mocu_log. Holds
 // SUPABASE_SERVICE_KEY server-side, with an honest 503 when env is absent.
 //
@@ -137,5 +138,39 @@ export default async function handler(req) {
     return say({ ok: true, row: Array.isArray(saved) ? saved[0] : saved, tokenEnforced: !!expected });
   }
 
-  return say({ error: 'GET or POST only' }, 405);
+  if (req.method === 'DELETE') {
+    // Removes ONE row, addressed by the same key the unique index guards: (log_date, slot,
+    // entry_type). Exists because an entry logged into the wrong slot cannot be fixed by the
+    // upsert — a correction overwrites the row that is there, and a wrong-slot row should not
+    // be there at all. No bulk form on purpose: every parameter is required, so the widest
+    // possible request still deletes at most one row.
+    const q = new URL(req.url).searchParams;
+    const logDate = q.get('log_date');
+    const slot = q.get('slot');
+    const entryType = q.get('entry_type');
+    if (typeof logDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(logDate)) {
+      return say({ error: 'log_date must be YYYY-MM-DD' }, 400);
+    }
+    if (!SLOTS.includes(slot)) return say({ error: "slot must be 'am' or 'pm'" }, 400);
+    if (!TYPES.includes(entryType)) return say({ error: "entry_type must be 'dose' or 'food'" }, 400);
+
+    let res;
+    try {
+      res = await fetch(base + '?log_date=eq.' + logDate + '&slot=eq.' + slot +
+        '&entry_type=eq.' + entryType, {
+        method: 'DELETE',
+        headers: { ...auth, Prefer: 'return=representation' },
+      });
+    } catch (e) {
+      return say({ error: 'upstream fetch failed: ' + e.message }, 502);
+    }
+    if (!res.ok) return say({ error: 'Supabase HTTP ' + res.status, detail: await res.text() }, 502);
+
+    // deleted: [] means the row was already gone. That is success, not an error — a retry of a
+    // delete that landed, or two phones fixing the same mistake, should not read as a failure.
+    const deleted = await res.json();
+    return say({ ok: true, deleted, tokenEnforced: !!expected });
+  }
+
+  return say({ error: 'GET, POST or DELETE only' }, 405);
 }

@@ -921,6 +921,16 @@ a{color:var(--accent-deep)}
    slot is an upsert onto the row that is already there, never a
    second dose. See supabase/migrations/0008.
 
+   Two distinct fixes for a wrong entry, and the copy keeps them
+   apart everywhere they appear. CORRECTION: the entry belongs in
+   this slot but the details are wrong — the re-log upserts over
+   it. REMOVAL: the entry should not exist at all, logged into
+   the wrong slot or the wrong day — deleteRow() takes it off
+   this phone, queues a DELETE for the server, and the queued op
+   doubles as the tombstone that stops pull() resurrecting it.
+   Removing a dose row reopens the shot gate, which is why every
+   remove control says it does not mean give another shot.
+
    CLOCK IS PINNED TO THE CAT'S HOME TIME ZONE. The owners read
    this from another time zone. If "today" came from the device,
    they would see tomorrow's empty card for most of their evening
@@ -1075,7 +1085,22 @@ function put(r){
   if(!r || !r.log_date || !r.slot) return;
   rows[rowKey(r.log_date, r.slot, r.entry_type || 'dose')] = r;
 }
-function merge(list){ (list || []).forEach(put); }
+/* A queued delete is a tombstone: until it reaches the server, an incoming copy of that row is
+   the OLD truth, and merging it would resurrect the entry that was just removed. */
+function pendingDelete(key){
+  for(var i = 0; i < queue.length; i++){
+    var q = queue[i];
+    if(q && q.op === 'delete' && rowKey(q.log_date, q.slot, q.entry_type) === key) return true;
+  }
+  return false;
+}
+function merge(list){
+  (list || []).forEach(function(r){
+    if(!r || !r.log_date || !r.slot) return;
+    if(pendingDelete(rowKey(r.log_date, r.slot, r.entry_type || 'dose'))) return;
+    put(r);
+  });
+}
 function foodRow(date, slot){ return rows[rowKey(date, slot, 'food')] || null; }
 function doseRow(date, slot){ return rows[rowKey(date, slot, 'dose')] || null; }
 function allRows(){
@@ -1099,8 +1124,10 @@ function shotState(date, slot){
 function storageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function storageSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 function loadLocal(){
-  try{ merge(JSON.parse(storageGet(LS_ROWS) || '[]')); }catch(e){}
+  /* Queue first: merge() checks it for pending deletes, and a row whose delete is still queued
+     must not come back from the stored copy. */
   try{ queue = JSON.parse(storageGet(LS_QUEUE) || '[]'); }catch(e){ queue = []; }
+  try{ merge(JSON.parse(storageGet(LS_ROWS) || '[]')); }catch(e){}
 }
 function saveLocal(){
   storageSet(LS_ROWS, JSON.stringify(allRows()));
@@ -1129,18 +1156,27 @@ function writeRow(r, done){
     if(done) done(ok);
   });
 }
+/* When the last write (POST or DELETE) was acknowledged by the server. reconcile() compares
+   against this so a pull that was already in flight when a write landed cannot roll it back. */
+var lastWriteOkAt = 0;
 function send(r, cb){
   var req;
   try{
-    req = fetch(API, {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(r)
-    });
+    if(r && r.op === 'delete'){
+      req = fetch(API + '?log_date=' + encodeURIComponent(r.log_date) +
+                  '&slot=' + encodeURIComponent(r.slot) +
+                  '&entry_type=' + encodeURIComponent(r.entry_type), {method:'DELETE'});
+    } else {
+      req = fetch(API, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(r)
+      });
+    }
   }catch(e){ cb(false); return; }
   if(!req || !req.then){ cb(false); return; }
   req.then(function(res){
-    if(res && res.ok){ reachedServer = true; drain(); cb(true); }
+    if(res && res.ok){ reachedServer = true; lastWriteOkAt = Date.now(); drain(); cb(true); }
     else cb(false);
   }, function(){ cb(false); });
 }
@@ -1156,14 +1192,46 @@ function drain(){
     });
   });
 }
+/* The server is the shared record, so a row it no longer has was REMOVED on another phone, and
+   keeping the local copy would show two people two different logs — the exact confusion a
+   medication log exists to prevent. Guards, in order of what they protect:
+   - a row still queued to send is local truth the server has not seen yet;
+   - a pull that began before the last acknowledged write may predate it, so it proves nothing
+     about absence — skip reconciling on that response entirely. Dropping a just-saved dose row
+     would reopen the shot gate, and that gate is the page's one invariant;
+   - the GET is capped at 200 rows, so absence is only meaningful inside the date span the
+     response actually covers. */
+function reconcile(list, startedAt){
+  if(!Array.isArray(list) || startedAt <= lastWriteOkAt) return;
+  var have = {}, minD = null, maxD = null;
+  list.forEach(function(r){
+    if(!r || !r.log_date || !r.slot) return;
+    have[rowKey(r.log_date, r.slot, r.entry_type || 'dose')] = true;
+    if(minD === null || r.log_date < minD) minD = r.log_date;
+    if(maxD === null || r.log_date > maxD) maxD = r.log_date;
+  });
+  var drop = [];
+  for(var k in rows){
+    if(!Object.prototype.hasOwnProperty.call(rows, k)) continue;
+    if(have[k]) continue;
+    var r = rows[k];
+    var queued = queue.some(function(q){
+      return q && rowKey(q.log_date, q.slot, q.entry_type) === k;
+    });
+    if(queued) continue;
+    if(minD !== null && r.log_date >= minD && r.log_date <= maxD) drop.push(k);
+  }
+  drop.forEach(function(k){ delete rows[k]; });
+}
 function pull(){
-  var req;
+  var req, startedAt = Date.now();
   try{ req = fetch(API, {headers:{'Accept':'application/json'}}); }catch(e){ return; }
   if(!req || !req.then) return;
   req.then(function(res){ return res && res.ok ? res.json() : null; })
      .then(function(list){
        if(!list || !list.length && !Array.isArray(list)) return;
        reachedServer = true;
+       reconcile(list, startedAt);
        merge(list);
        saveLocal();
        drain();
@@ -1187,7 +1255,7 @@ function whoInit(k){ return PEOPLE[k] ? PEOPLE[k].init : '?'; }
 var uiSlot = {};          /* per-slot transient UI: which panel is open, what is picked */
 function ui(slot){
   if(!uiSlot[slot]) uiSlot[slot] = {panel:'', what:'wet food', foodWho:null, doseWho:null,
-                                    notsure:false, note:false, correct:false};
+                                    notsure:false, note:false, correct:false, correctFood:false};
   return uiSlot[slot];
 }
 function defaultWho(date, kind){
@@ -1247,6 +1315,21 @@ function foodCardHtml(date, slot){
       h += '<textarea class="note-ta" rows="2" id="fn-' + slot +
            '" placeholder="Optional — anything worth remembering">' + esc(f.note || '') + '</textarea>';
       h += '<button class="btn quiet small" data-act="note-save" data-kind="food" data-slot="' + slot + '">Save note</button>';
+    }
+    h += '<button class="link-quiet" data-act="fcorrect-toggle" data-slot="' + slot +
+         '">Logged the wrong thing?</button>';
+    if(u.correctFood){
+      h += '<div class="correct-panel">';
+      h += '<h4>Wrong details, or wrong slot?</h4>';
+      h += '<p>Wrong time, food or person: fix it right here on this card — the change replaces ' +
+           'what is written. An entry that should not exist at all — the morning routine tapped ' +
+           'into the night slot, or the wrong day — is removed. Removing the food entry locks ' +
+           'this slot’s shot card again.</p>';
+      h += '<div class="btn-row">';
+      h += '<button class="btn redline small" data-act="entry-remove" data-date="' + date +
+           '" data-slot="' + slot + '" data-kind="food">Remove this entry</button>';
+      h += '<button class="btn quiet small" data-act="fcorrect-toggle" data-slot="' + slot + '">Cancel</button>';
+      h += '</div></div>';
     }
     h += '</div>';
     return h;
@@ -1337,7 +1420,14 @@ function shotCardHtml(date, slot){
       h += '<button class="btn quiet small" data-act="correct-do" data-slot="' + slot +
            '">Change what’s written</button>';
       h += '<button class="btn quiet small" data-act="correct-toggle" data-slot="' + slot + '">Cancel</button>';
-      h += '</div></div>';
+      h += '</div>';
+      h += '<p style="margin-top:10px">Logged into the wrong slot or the wrong day entirely? ' +
+           'Then this entry should not exist — remove it. <b>Removing it does not mean give ' +
+           'another shot</b>: only remove an entry for a dose that was never actually given ' +
+           'in this slot.</p>';
+      h += '<button class="btn redline small" data-act="entry-remove" data-date="' + date +
+           '" data-slot="' + slot + '" data-kind="dose">Remove this entry</button>';
+      h += '</div>';
     }
     h += '</div>';
     return h;
@@ -1571,6 +1661,12 @@ function renderLog(){
           '<div class="s-meta">' + (f.ate ? 'Seen by ' : 'Logged by ') + esc(whoName(f.given_by)) +
           ' · ' + isoToLabel(f.occurred_at) + '</div>' +
           (f.note ? '<div class="s-note">' + esc(f.note) + '</div>' : '') +
+          '<button class="s-fix" data-act="fix-explain">Fix this entry</button>' +
+          '<div class="s-fixnote">Wrong details are corrected on the Today card for that slot, ' +
+          'while the slot is today — the correction replaces the entry. An entry that should ' +
+          'not exist at all (logged into the wrong slot, or the wrong day) is removed here.' +
+          '<button class="btn redline small" style="margin-top:8px" data-act="entry-remove" ' +
+          'data-date="' + key + '" data-slot="' + it.slot + '" data-kind="food">Remove this entry</button></div>' +
           '</div></div>';
       } else if(it.kind === 'dose'){
         any = true;
@@ -1583,8 +1679,12 @@ function renderLog(){
           ' · ate: ' + (d.ate === true ? 'yes' : (d.ate === false ? 'no' : 'not recorded')) + '</div>' +
           (d.note ? '<div class="s-note">' + esc(d.note) + '</div>' : '') +
           '<button class="s-fix" data-act="fix-explain">Fix this entry</button>' +
-          '<div class="s-fixnote">Corrections are made on the Today card for that slot, and only ' +
-          'while the slot is today. A correction replaces the entry — the old one is not kept.</div>' +
+          '<div class="s-fixnote">Wrong details are corrected on the Today card for that slot, ' +
+          'while the slot is today — the correction replaces the entry; the old one is not kept. ' +
+          'An entry that should not exist at all (logged into the wrong slot, or the wrong day) ' +
+          'is removed here. Removing a dose entry does not mean give another shot.' +
+          '<button class="btn redline small" style="margin-top:8px" data-act="entry-remove" ' +
+          'data-date="' + key + '" data-slot="' + it.slot + '" data-kind="dose">Remove this entry</button></div>' +
           '</div></div>';
       } else if(isPast(key, it.slot)){
         any = true;
@@ -1700,7 +1800,7 @@ function editingToday(){
   for(var s in uiSlot){
     if(!Object.prototype.hasOwnProperty.call(uiSlot, s)) continue;
     var u = uiSlot[s];
-    if(u.panel || u.note || u.note2 || u.correct || u.notsure) return true;
+    if(u.panel || u.note || u.note2 || u.correct || u.correctFood || u.notsure) return true;
   }
   return false;
 }
@@ -1806,6 +1906,27 @@ function saveNote(kind, slot){
   writeRow(copy);
   toast('Note saved');
 }
+/* Removal, as opposed to correction. A correction is for a slot whose entry has the wrong
+   details — the upsert overwrites it. Removal is for an entry that should not exist at all:
+   the morning routine tapped into the night slot, or the wrong day. The row comes off this
+   phone now and off the server as soon as there is signal; until then the queued delete is the
+   tombstone that stops the background pull putting it back. */
+function deleteRow(date, slot, kind){
+  var key = rowKey(date, slot, kind);
+  delete rows[key];
+  queue = queue.filter(function(q){
+    return rowKey(q.log_date, q.slot, q.entry_type) !== key;
+  });
+  var op = {op:'delete', log_date:date, slot:slot, entry_type:kind};
+  if(uiSlot[slot]){ uiSlot[slot].correct = false; uiSlot[slot].correctFood = false; }
+  saveLocal();
+  render();
+  send(op, function(ok){
+    if(!ok){ queue.push(op); saveLocal(); render(); }
+  });
+  toast('Entry removed from the record');
+}
+
 /* A correction removes the dose row from view so the slot reopens at "ready". The row on the
    server is not deleted — the re-log upserts over it, which is what makes the newest entry win. */
 function reopenDose(slot){
@@ -1941,6 +2062,11 @@ function onTap(ev){
   if(a === 'note-save'){ saveNote(act.getAttribute('data-kind'), slot); return; }
   if(a === 'correct-toggle'){ ui(slot).correct = !ui(slot).correct; renderToday(); return; }
   if(a === 'correct-do'){ reopenDose(slot); return; }
+  if(a === 'fcorrect-toggle'){ ui(slot).correctFood = !ui(slot).correctFood; renderToday(); return; }
+  if(a === 'entry-remove'){
+    deleteRow(act.getAttribute('data-date'), slot, act.getAttribute('data-kind'));
+    return;
+  }
 }
 function onChange(ev){
   var t = ev.target;
