@@ -158,6 +158,35 @@ a{color:var(--accent-deep)}
 .badge.norec{background:none;color:var(--ink-3);border:1.5px dashed var(--ink-3)}
 .badge.upcoming{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
 
+/* ---------- wet-food delivery banner ----------
+   Teal while it is coming, amber once it is late, green for a day or two after it
+   lands. Never red: red on this page means don't-inject, and a slow van is not that. */
+.delivery{
+  display:flex;align-items:flex-start;gap:12px;
+  background:var(--accent-soft);border:1px solid #CFE2E6;
+  border-radius:var(--r-card);padding:12px 14px;margin:0 0 16px;
+}
+.delivery .d-ico{font-size:21px;line-height:1.2;flex:none}
+.delivery .d-main{flex:1;min-width:0}
+.delivery .d-when{font-size:16.5px;font-weight:800;line-height:1.25;color:var(--accent-deep)}
+.delivery .d-what{font-size:13.5px;font-weight:700;color:var(--ink-2);margin-top:2px}
+.delivery .d-foot{display:flex;align-items:center;gap:10px;margin-top:8px}
+.delivery .d-track{
+  font-size:12px;font-weight:700;color:var(--ink-3);
+  text-decoration:none;letter-spacing:.02em;min-width:0;
+}
+.delivery .d-track b{font-weight:800;color:var(--ink-2)}
+.delivery .d-copy{
+  flex:none;font-size:11.5px;font-weight:800;color:var(--accent-deep);
+  border:1px solid #CFE2E6;border-radius:999px;padding:3px 10px;background:var(--surface);
+}
+.delivery.late{background:var(--amber-bg);border-color:var(--amber-line)}
+.delivery.late .d-when{color:var(--amber)}
+.delivery.late .d-copy{color:var(--amber);border-color:var(--amber-line)}
+.delivery.done{background:var(--good-bg);border-color:var(--good-line)}
+.delivery.done .d-when{color:var(--good)}
+.delivery.done .d-copy{color:var(--good);border-color:var(--good-line)}
+
 /* ---------- who's on today ---------- */
 .who-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .who-role{font-size:14px;color:var(--ink-2);font-weight:600;margin-top:10px}
@@ -562,7 +591,7 @@ a{color:var(--accent-deep)}
   body{background:#fff;font-size:12px}
   .phone{max-width:none;padding:0;box-shadow:none;border:none}
   .app-head,.dock,.em-bar,#toast,.log-controls,.tally,#log-entries,
-  .screen-title,.sync-line,.vet-hide-print{display:none !important}
+  #delivery,.screen-title,.sync-line,.vet-hide-print{display:none !important}
   .view{display:none !important}
   #view-log{display:block !important}
   #vetview{display:block !important}
@@ -586,6 +615,12 @@ a{color:var(--accent-deep)}
     </div>
     <div class="head-date" id="head-date"></div>
   </header>
+
+  <!-- ========= WET-FOOD DELIVERY ========= -->
+  <!-- Rendered from the DELIVERY block in the script, and empty until then. It sits above
+       the tabs on purpose: whoever is standing in the kitchen wondering whether more food
+       is coming should not have to know which screen to look on. -->
+  <div class="delivery" id="delivery" style="display:none"></div>
 
   <main>
 
@@ -861,7 +896,7 @@ a{color:var(--accent-deep)}
         <div class="house-rule">No food, no shot. Period. If he did not eat, the dose is skipped and you text the owners.
           <span class="src">Household rule (example)</span>
         </div>
-        <p><b>The DM diabetic food &mdash; chunks in gravy &mdash; is his main food.</b> Another flat is ordered and on its way to the house. Half a can at shot time. He loves it.</p>
+        <p><b>The DM diabetic food &mdash; chunks in gravy &mdash; is his main food.</b> Half a can at shot time. He loves it. <b>Another flat is on its way</b> &mdash; the banner at the top of the app carries the estimated date, the delivery status and the tracking number, and turns amber if that date passes with nothing at the door.</p>
         <p><b>If he won't touch it,</b> churu sticks are the backup. If he still won't eat anything, skip the shot and text the owners.</p>
         <p><b>The dry-food feeder will still dispense.</b> He's slowly transitioning away from dry food, but the feeder keeps working &mdash; that's on purpose. Don't change its settings.</p>
         <p><b>Anyone at the house can feed him.</b> Just log that he ate and when &mdash; the Food card on Today. <b>Any food counts toward the shot:</b> if he ate dry food and somebody saw it, that satisfies "did he eat."</p>
@@ -962,6 +997,28 @@ var TRIP_END   = '2026-10-02';
 var API = '/api/mocu-log';
 var LS_ROWS = 'mocu.rows.v2';
 var LS_QUEUE = 'mocu.queue.v2';
+
+/* ---------- wet-food delivery ----------
+   The Food section says another flat of the diabetic wet food "is ordered and on its way
+   to the house." That sentence is true until it isn't, and a sentence buried in a manual
+   has no way of telling anyone which. The banner carries the date, the state and the
+   tracking number, and it changes colour by itself once the estimate has passed, so the
+   page cannot go on promising food that did not come. Two refused meals is already a
+   call-the-vet rule here; an empty pantry should not be how a sitter discovers that.
+
+   EXAMPLE shipment — every value below is a placeholder. Edit it for your own order, or
+   set on:false to drop the banner entirely. Nothing here is fetched: an offline-first
+   page cannot poll a carrier, so the numbers are typed in and the date does the work. */
+var DELIVERY = {
+  on: true,
+  what: 'Wet food — a flat of the DM diabetic cans',
+  carrier: 'OnTrac',
+  tracking: 'D10012345678901',                      // EXAMPLE tracking number
+  trackingUrl: 'https://www.ontrac.com/tracking/',
+  eta: '2026-09-18',                                // EXAMPLE estimated delivery date
+  status: 'in transit',   // in transit | out for delivery | delayed | delivered
+  deliveredOn: ''         // set to a YYYY-MM-DD date when status becomes 'delivered'
+};
 
 /* ---------- people ---------- */
 var PEOPLE = {
@@ -1424,6 +1481,87 @@ function shotCardHtml(date, slot){
   return h;
 }
 
+/* ---------- delivery banner ----------
+   Deliberately not reusing moShort(): that one only knows the three months of the example
+   trip, and a delivery is the one date on this page that can land outside them. */
+var MO_DELIV = ['Jan','Feb','Mar','Apr','May','June','July','Aug','Sept','Oct','Nov','Dec'];
+function deliveryDay(key){
+  if(!key) return '';
+  var t = todayKey();
+  if(key === t) return 'today';
+  if(key === shiftKey(t, 1)) return 'tomorrow';
+  if(key === shiftKey(t, -1)) return 'yesterday';
+  var p = key.split('-');
+  var mo = MO_DELIV[parseInt(p[1],10) - 1];
+  if(!mo) return key;
+  return dowShort(key) + ', ' + mo + ' ' + parseInt(p[2],10);
+}
+/* Returns what the banner should say, or null for no banner at all. */
+function deliveryView(){
+  if(!DELIVERY || !DELIVERY.on) return null;
+  var today = todayKey();
+  var status = String(DELIVERY.status || 'in transit').toLowerCase();
+  var eta = DELIVERY.eta || '';
+  var what = DELIVERY.what || 'A delivery';
+
+  if(status === 'delivered'){
+    var on = DELIVERY.deliveredOn || eta;
+    /* Good news goes stale. Two days of "it's here" is useful to whoever comes next;
+       after that it is a banner nobody reads sitting on top of the ones they must. */
+    if(on && shiftKey(on, 2) < today) return null;
+    return { cls:'done', ico:'&#9989;',
+             when:'Delivered' + (on ? ' ' + deliveryDay(on) : ''), note:what };
+  }
+  if(status === 'out for delivery'){
+    return { cls:'', ico:'&#128667;', when:'Out for delivery — today', note:what };
+  }
+  var late = !!eta && eta < today;
+  if(status === 'delayed' || late){
+    return { cls:'late', ico:'&#9888;&#65039;',
+             when:(status === 'delayed' ? 'Delayed' : 'Late') +
+                  (eta ? ' — was due ' + deliveryDay(eta) : ''),
+             note:what + '. Churu sticks are the backup until it lands.' };
+  }
+  return { cls:'', ico:'&#128230;',
+           when:'Arriving ' + (eta ? deliveryDay(eta) : 'soon'), note:what };
+}
+function renderDelivery(){
+  var host = el('delivery');
+  if(!host) return;
+  var v = deliveryView();
+  if(!v){ host.style.display = 'none'; host.innerHTML = ''; return; }
+
+  var h = '<span class="d-ico" aria-hidden="true">' + v.ico + '</span>' +
+          '<div class="d-main">' +
+          '<div class="d-when">' + esc(v.when) + '</div>' +
+          '<div class="d-what">' + esc(v.note) + '</div>';
+  /* The carrier page opens to a box that wants the number pasted into it, so the number and
+     the button that copies it belong on the same line, not at opposite ends of the banner. */
+  if(DELIVERY.tracking){
+    h += '<div class="d-foot"><a class="d-track" href="' + esc(DELIVERY.trackingUrl || '#') +
+         '" target="_blank" rel="noopener">' + esc(DELIVERY.carrier || 'Tracking') +
+         ' <b>' + esc(DELIVERY.tracking) + '</b> &rarr;</a>' +
+         '<button class="d-copy" data-act="copy-tracking">Copy</button></div>';
+  }
+  h += '</div>';
+  host.className = 'delivery' + (v.cls ? ' ' + v.cls : '');
+  host.innerHTML = h;
+  host.style.display = 'flex';
+}
+function copyTracking(){
+  var n = DELIVERY && DELIVERY.tracking;
+  if(!n) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(n).then(
+        function(){ toast('Tracking number copied'); },
+        function(){ toast('Copy blocked — read it off the banner'); });
+      return;
+    }
+  }catch(e){}
+  toast('Copy blocked — read it off the banner');
+}
+
 function renderToday(){
   var date = todayKey();
   var inf = dayInfo(date);
@@ -1734,6 +1872,7 @@ function editingToday(){
   return false;
 }
 function render(quiet){
+  try{ renderDelivery(); }catch(e){}
   try{ if(!(quiet && editingToday())) renderToday(); }catch(e){}
   try{ renderLog(); }catch(e){}
   try{ renderWeek(); renderMonths(); }catch(e){}
@@ -1947,6 +2086,7 @@ function onTap(ev){
   if(a === 'emergency'){ openGuideSection('sec-emergency'); return; }
   if(a === 'open-shot-steps'){ openGuideSection('sec-shot'); return; }
   if(a === 'copy-log'){ copyLog(); return; }
+  if(a === 'copy-tracking'){ copyTracking(); return; }
   if(a === 'print'){ try{ window.print(); }catch(e){} return; }
   if(a === 'vet-toggle'){
     var v = el('vetview'), b = el('vet-toggle');

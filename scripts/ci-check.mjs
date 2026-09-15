@@ -71,6 +71,36 @@ if (touch) {
   check(`touch icon exists: ${touch[1]}`, existsSync(join(ROOT, touch[1])));
 }
 
+// The delivery banner is the one thing on this page that claims something about the world
+// outside the house, and nothing fetches it — the date and the tracking number are typed in.
+// A banner that is switched on with a missing or malformed date does not error; it renders
+// "Arriving soon" forever, or silently never goes amber, which is the same defect class as
+// the insulin-pen icon: real values, real render, wrong thing on the sitter's phone.
+const del = html.match(/var DELIVERY = (\{[\s\S]*?\n\});/);
+check("page declares a DELIVERY block", !!del);
+if (del) {
+  let cfg = null;
+  // Strip the trailing // comments without eating the // in https://.
+  try { cfg = new Function("return " + del[1].replace(/(^|[^:])\/\/[^\n]*/g, "$1"))(); } catch {}
+  check("the DELIVERY block parses", !!cfg);
+  if (cfg && cfg.on) {
+    check("delivery eta is an ISO date", /^\d{4}-\d{2}-\d{2}$/.test(cfg.eta || ""),
+          `eta is ${JSON.stringify(cfg.eta)}; without YYYY-MM-DD the banner never goes late.`);
+    check("delivery status is one the banner renders",
+          ["in transit", "out for delivery", "delayed", "delivered"]
+            .includes(String(cfg.status || "").toLowerCase()),
+          `status is ${JSON.stringify(cfg.status)}`);
+    check("a delivered banner carries the date it landed",
+          String(cfg.status).toLowerCase() !== "delivered" ||
+            /^\d{4}-\d{2}-\d{2}$/.test(cfg.deliveredOn || cfg.eta || ""),
+          "status is 'delivered' with no deliveredOn and no eta, so it never clears.");
+    if (cfg.tracking) {
+      check("the tracking link is an absolute carrier URL",
+            /^https:\/\//.test(cfg.trackingUrl || ""), String(cfg.trackingUrl));
+    }
+  }
+}
+
 // A relative og:image renders as a blank card in iMessage and reports no error anywhere.
 const og = html.match(/property="og:image" content="([^"]+)"/);
 check("page declares an og:image", !!og);
